@@ -101,7 +101,7 @@ const _sum=(e,ghost)=>{const k=e.zk,E=ZC[k],x=e.x,X=e.x2,z=e.z,Z=e.z2;
 const _zboom=e=>{const E=ZC[5],x=e.x,z=e.z;impact(3);flash([1,.8,.5],.5);shock(x,60,z,2);boom(x,90,z,360,E);for(const[w,h]of[[300,460],[150,620]])pillar(x,z,w,h,E,40);puff(9,x,120,z-1,8,190,{a:[.36,.3,.28],z:[.1,.07,.06]},9,{ad:0,up:4,l:60,L:0});for(let i=0;i<9;i++)P(5,x+rnd(-140,140),rnd(20,200),z+4,{w:rnd(90,190),vy:rnd(3,10),c:E.a,d:E.z,l:rnd(24,40)|0,ad:.3});rock(x,30,z,14,54,EC[5],20);crack(x,z,760,E,70);sparks(x,70,z,34,E,28);shake(30);};
 // 常驻：龙、炸弹、渡魂灯、金身、噬血、流转
 const _parry=X4.parry,_fbreak=X4.fbreak,_dev=X4.dev;
-const _zlive=(f,t)=>{const z=f.z,x=f.x,y=f.y;if(f.mk||f.kh>0)X4.dartl(f,t);if(f.ic>0)X4.frozen(f,t);if(f.lc>0||f.ir>0||f.fm>0)X4.frost(f,t);
+const _zlive=(f,t)=>{const z=f.z,x=f.x,y=f.y;if(f.n0||f.n1||f.n2||f.n3||f.n4||f.rs)X4.dartl(f,t);if(f.ic>0)X4.frozen(f,t);if(f.lc>0||f.ir>0||f.fm>0)X4.frost(f,t);
   if(f.zd>0){const d=f.zdf,n=f.zd,al=Math.min(1,n/6,(76-n)/9),E=ZC[4],Zz=f.zdz,wy=(u,k)=>118+Math.sin(u*.2)*30*k,N=17;
     for(let i=N;i>=1;i--){const q=n-i*3.1;if(q<-10)continue;const X=f.zdx-d*(70+i*43),k=1-i/N*.3,Y=wy(q,.5+i*.05)+ (q<6?(q-6)*9:0),r=Math.cos(q*.2)*.3*(.5+i*.05),L=i%2&&i>2?0:1;if(i===N)S('dgT',X-d*10,Y,Zz+2,1.15,{f:d,r:-r,a:al,L:1});else S('dgB',X,Y,Zz+(N-i)*.1,(1.08-Math.pow(i/N,3)*.55),{f:d,r:-r,a:al,L:1});if(i===4||i===11)S('dgC',X+d*4,Y-44*k,Zz+4,.95,{f:d,r:Math.sin(n*.45+i)*.35,a:al,L:1});}
     const hy=wy(n,.5)+6,hr=-Math.cos(n*.2)*.12;S('dgH',f.zdx+d*4,hy,Zz+6,1.32,{f:d,r:hr,a:al});Q(0,1,f.zdx-d*200,-hy+Zz*.9,900,360,0,0,0,E.a,.32*al,E.z,1,.2);

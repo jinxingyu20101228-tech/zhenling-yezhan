@@ -40,20 +40,25 @@ dart:{
   if((t>=12&&t<=24)||(t>=26&&t<=30&&t%2)||(t>=33&&t<=44)){const out=t<30;for(let i=0;i<2;i++){const X=x0+f*(out?60+(t-12)*28:460-(t-33)*34),z=rnd(-48,130),a=rnd(-.32,.32),l=rnd(150,250);zip(X-f*l*.7,44-Math.sin(a)*l*.8,X+f*l*.7,60+Math.sin(a)*l*.8,z,rnd(2.6,5),i?SV:t%3?SV:RD,7);}if(t%3===0){sparks(x0+f*(out?60+(t-12)*28:460-(t-33)*34),60,rnd(-40,120),6,SV,13);shake(4);}}
   if(t===26){for(let i=0;i<7;i++){const z=Z[i%6],X=x0+f*rnd(180,460);zip(X-150,30+rnd(0,90),X+150,30+rnd(0,90),z,5,i%3?SV:RD,10);}gring(x0+f*300,40,620,SV,18);shake(9);}
   if(t===43){ring(m.x,hy,m.z,200,SV,16);for(let i=0;i<6;i++){const a=i*1.047;zip(m.x+Math.cos(a)*170,hy+Math.sin(a)*170,m.x+Math.cos(a)*30,hy+Math.sin(a)*30,m.z+4,9);}sparks(m.x,hy,m.z+4,12,SV,12);}},
- // 影分
- s2(T,t){const m=T.me();if(t===2){sigil(m.x,4,m.z,230,RD,30,{h:58,L:0,p:[3,2,1]});}if(t<10){for(let i=0;i<2;i++)zip(m.x+rnd(-70,70),rnd(0,60),m.x+rnd(-70,70),rnd(150,240),m.z+2,7,RD,8);}if(t===9){ring(m.x,105,m.z,230,RD,16);for(let i=0;i<3;i++)T.ghost(RD.a);P(2,0,105,m.z-4,{w:Math.abs(m.x)*2+160,h:34,c:RD.w,d:RD.a,l:14});}},
- // 换影 / 归镖
- s3(T,t){const m=T.me();if(t===1){for(let i=0;i<5;i++)zip(m.x+rnd(-50,50),-10,m.x+rnd(-50,50),230,m.z+3,9,i%2?RD:SV,9);T.ghost(SV.a);}},
- // 燕回·双影：两个人影在对手身边来回穿，留下一张刀光的网
+ // 掷羽：三枚镖前后脚出手，唰唰唰钉进地里
+ s2(T,t){const m=T.me(),f=T.f,y=112,TG=[[170,-30],[310,34],[450,0]];if(t===2)ring(m.x+f*30,y,m.z,170,SV,14,{sg:-.5});
+  TG.forEach(([D,dz],i)=>{const h=8+i*3,L=11;if(t===h){zip(m.x,y,m.x+f*150,y-10,m.z+3,6,i%2?RD:SV,8);sparks(m.x+f*50,y,m.z+3,5,SV,10);}if(t>=h&&t<h+L){const u=(t-h)/L,X=T.x+f*(40+(D-40)*u),Z=lerp(m.z,T.z+dz,u),Y=lerp(y,30,u*u);fd(X,Y,Z,.8,t*1.1+i,{sy:lerp(1,.6,u),L:Z>m.z?1:0});Q(Z>m.z?1:0,2,X-f*70,-(Y+8)+Z*.9,170,8,f*.12,0,0,SV.w,.9,SV.a,1,.3);if(t%2===0)zip(X-f*150,Y+rnd(-16,30),X+f*20,Y+rnd(-14,14),Z+2,3,i%2?RD:SV,7);}});
+  if(t===21)shake(6);},
+ // 收羽：抬手一勾，镖拖着红线飞回来
+ s5(T,t){const m=T.me();if(t===3){ring(m.x,110,m.z,230,RD,18,{sg:-.6});glow(m.x,110,m.z,260,RD.a,16,.8);}if(t>4&&t<26&&t%2===0){const a=rnd(0,TAU);zip(m.x+Math.cos(a)*120,110+Math.sin(a)*110,m.x+Math.cos(a)*24,110+Math.sin(a)*24,m.z+3,3.4,t%4?RD:SV,7);}},
+ // 穿燕：人化成一道影子穿过去
+ s3(T,t){const m=T.me();if(t===1){ring(m.x,100,m.z,200,SV,14,{w:110,h:240});dust(m.x,m.z,4,70);}if(t<=12){T.ghost(t%2?SV.a:RD.a);const v=T.v||m;for(let i=0;i<3;i++){const y=rnd(24,190);zip(v.x-(m.x-v.x)*rnd(.5,2.4),y,m.x,y+rnd(-8,8),m.z+2,rnd(3,6),i?SV:RD,9);}T.v={x:m.x,z:m.z};}
+  if(t===6)arc(m.x,104,m.z+4,m.f,360,-.25,SV,{h:150,th:.3,l:13});if(t===13){ring(m.x,100,m.z,170,SV,14);dust(m.x,m.z,3,60);}},
+ // 燕回·穿花：快到只剩两道影子，在对手身边来回穿，留下一张刀光的网
  lk(T,t){const x=T.x,y=165;if(t===2)sigil(x,4,T.z,440,RD,64,{h:108,L:0,p:[3,1.4,1]});if(t>=12&&t<64){const n=(t-12)/5|0;if((t-12)%5===0){const a=n*2.2+.4,D=270,X=x+Math.cos(a)*D,Y=y+Math.sin(a)*D*.62,X2=x-Math.cos(a)*D,Y2=y-Math.sin(a)*D*.62;for(const[E,o]of[[SV,0],[RD,.5]]){const c=Math.cos(o),s=Math.sin(o),px=(X-x)*c-(Y-y)*s,py=(X-x)*s+(Y-y)*c;zip(x+px,y+py,x-px,y-py,T.z+4,20,E,15);T.ghostAt(x-px*.9,Math.max(0,y-py*.9-105),E.a,px>0?1:-1);}sparks(x,y,T.z+5,9,SV,16);ring(x,y,T.z,170,RD,13);shake(8);V.ca=Math.max(V.ca,.8);}for(const k of[0,1]){const a=t*.55+k*Math.PI;fd(x+Math.cos(a)*190,y+Math.sin(a)*70,T.z+(Math.sin(a)>0?6:-6),.6,t*.9,{L:Math.sin(a)>0?1:0});}}
   if(t===67){impact(3);for(let i=0;i<9;i++){const a=i*.349;zip(x-Math.cos(a)*430,y-Math.sin(a)*430,x+Math.cos(a)*430,y+Math.sin(a)*430,T.z+6,i%2?16:30,i%3?SV:RD,24);}boom(x,y,T.z,360,RD);boom(x,y,T.z,220,SV);crack(x,T.z,900,RD,66);flash([1,.9,.88],.4);shake(28);}},
- // 影分·千羽：悬在头顶撒下一场镖雨
+ // 掷羽·千镖：悬在头顶撒下一场镖雨
  rk(T,t){const x=T.x,m=T.me();if(t===2)sigil(x,4,T.z,460,SV,66,{h:112,L:0,p:[6,-1.6,1]});if(t>10&&t<60&&t%4===0)T.ghostAt(m.x+rnd(-80,80),m.y+rnd(-20,30),t%8?SV.a:RD.a,1);if(t>=14&&t<62)for(let i=0;i<2;i++){const X=x+rnd(-210,210),z=T.z+rnd(-22,22),Y=rnd(20,240),a=rnd(-.16,.16);zip(X-Math.sin(a)*420,Y+420,X,Y,z+3,13,i?SV:RD,9);P(3,X,Y,z+3,{w:60,c:SV.w,d:SV.a,l:9,p:[.84,.15,.18]});spr('fdart',X-Math.sin(a)*380,Y+400,z+4,{s:.42,vx:Math.sin(a)*42,vy:-42,dr:1,vr:.9,l:9,fo:.9});if(t%5===0)shake(5);}
   if(t>=58&&t<69){fd(x,680-(t-58)*52,T.z+6,2.6,t*1.1,{w:(t-58)/16,sy:.8});}if(t===69){impact(4);boom(x,120,T.z,420,SV);fd(x,60,T.z+6,2.8,1,{});for(let i=0;i<14;i++){const a=i*TAU/14;zip(x,110,x+Math.cos(a)*460,110+Math.sin(a)*300,T.z+6,20,i%3?SV:RD,22);spr('fdart',x,110,T.z+6,{s:rnd(.3,.6),vx:Math.cos(a)*24,vy:Math.sin(a)*20+4,ay:-.4,dr:.97,vr:.7,l:46,fo:.7});}crack(x,T.z,1100,SV,74);pillar(x,T.z,260,420,RD,34);flash([1,.95,.95],.4);shake(30);}},
- // 赤旋珠：血滴凝成珠，越转越快；本体和分身从两边一起按上去
- x(T,t){const x=T.x,d=T.f,m=T.me(),F=T.live(),cy=165,BO=146,K=F.kh>0,Y=q=>q.y+(t<78?250:118),X=(q,s)=>q.x+s*(t<78?6:74),W=t<78?lerp(10,230,eo((t-26)/46)):230+Math.min(1,(t-78)/40)*50,sp=cl((t-30)/90);
+ // 赤旋珠：血滴凝成珠，越转越快；他和自己的影子从两边一起按上去
+ x(T,t){const x=T.x,d=T.f,m=T.me(),cy=165,BO=146,Y=q=>q.y+(t<78?250:118),X=(q,s)=>q.x+s*(t<78?6:74),W=t<78?lerp(10,230,eo((t-26)/46)):230+Math.min(1,(t-78)/40)*50,sp=cl((t-30)/90);
   if(t===2)sigil(x,4,T.z,600,RD,140,{h:146,L:0,p:[5,1,1]});if(t%2===0&&t<BO)P(1,x+rnd(-700,700),rnd(0,420),-24,{vy:rnd(1,3),w:rnd(8,22),c:RD.w,d:RD.a,l:46,L:0,p:[1]});
-  const who=[[m,d,1]];if(K)who.push([{x:F.kx,y:m.y,z:F.kz},-d,.72]);
+  const who=[[m,d,1],[{x:-m.x,y:m.y,z:m.z},-d,.86]];
   // 凝珠
   if(t>=26&&t<136)for(const[q,s,k]of who){const px=X(q,s),py=Y(q),w=W*k*(1+Math.sin(t*.7)*.02);if(t<80){drops(px,py,T.z+4,5*k,300-cl((t-26)/60)*90);if((t-26)%10===0){ring(px,py,T.z+3,w*1.9+90,RD,16,{sg:-.6});}if((t-30)%16===0){gring(q.x,q.z,320+t*3,RD,20);shake(3+t*.06);V.ca=Math.max(V.ca,.7);}}orb(px,py,T.z+5,w,sp,t,{s:s>0?0:3});}
   // 冲上去，拖出长长的血光
@@ -181,12 +186,11 @@ const frost=(f,t)=>{
   if(f.fm>0){const a=f.ft<80&&f.ft%14<6?.35:1;for(let i=0;i<3;i++){const X=f.x+(i-1)*36,Y=f.y+232;if(i<f.fm)flk(X,Y,f.z+5,34,a,t*.02+i);else Q(1,3,X,-Y+f.z*.9,20,20,0,0,1,IC.a,.35*a,IC.z,1,.8,.14,.1);}}};
 const fbreak=e=>{impact(3);flash([.88,.96,1],.4);shock(e.x,e.y,e.z,1.3);boom(e.x,e.y,e.z,270,IC);chips(e.x,e.y,e.z+5,26,24);for(let i=0;i<6;i++){const a=i*TAU/6;P(10,e.x,e.y,e.z+5,{w:rnd(200,280),h:rnd(46,70),r:-a,vx:Math.cos(a)*4,vy:Math.sin(a)*4,dr:.94,c:[.94,1.06,1.2],d:[.2,.44,.86],ad:0,l:34,gr:4,fo:.7});}cross(e.x,e.y,e.z+6,480,16,IC);mist(e.x,e.z,4,100);shake(16);};
 const parry=e=>{impact(2);cross(e.x+e.f*50,e.y,e.z+6,460,16,IC);ring(e.x+e.f*50,e.y,e.z+5,280,IC,18);chips(e.x+e.f*50,e.y,e.z+5,12,18);flash([.85,.95,1],.3);shake(12);};
-// 地上的镖；分身脚下的影阵；放镖、换位、分身出现与消散
-const dartl=(f,t)=>{if(f.mk){const x=f.mkx,z=f.mkz;fd(x,34+Math.sin(t*.12)*4,z,.4,t*.22,{sy:.5,L:z>f.z?1:0});Q(0,3,x,z*.9,150,38,0,0,t*.03,RD.a,.85,RD.z,1,.88,.1,.06);Q(0,1,x,z*.9,170,46,0,0,0,RD.a,.4,RD.a,1,.3);if(t%9===0)P(1,x+rnd(-40,40),rnd(4,20),z+3,{vy:rnd(1,3),w:rnd(7,15),c:RD.w,d:RD.a,l:28,p:[1]});}
- if(f.kh>0){Q(0,3,f.kx,f.kz*.9,170,42,0,0,-t*.03,RD.a,.8,RD.z,1,.88,.1,.06);const u=f.kh/(CH[f.c].hp/4),w=86,Y=f.y+232;Q(1,2,f.kx,-Y+f.kz*.9,w*1.3,13,0,0,0,[.1,.02,.03],.9,[.05,.01,.02],0,9);Q(1,2,f.kx-w*(1-u)/2,-Y+f.kz*.9,w*u*1.2,7,0,0,0,RD.w,1,RD.a,.4,9);if(t%7===0)P(5,f.kx+rnd(-30,30),f.y+rnd(10,150),f.kz-3,{w:rnd(26,48),vy:1.5,c:RD.a,d:RD.z,l:22,ad:.3,L:0});}};
-const dev=(e,ghost)=>{if(e.n==='mark'){fd(e.x,30,e.z,.5,1,{});ring(e.x,20,e.z,160,RD,16);dust(e.x,e.z,2,40);}
- else if(e.n==='kage'){ring(e.x,105,e.z,260,RD,20);glow(e.x,105,e.z,320,RD.a,16,.9);for(let i=0;i<8;i++)zip(e.x+rnd(-70,70),rnd(-10,60),e.x+rnd(-70,70),rnd(150,260),e.z+3,9,i%2?RD:SV,11);puff(9,e.x,80,e.z,5,80,{a:[.5,.08,.1],z:[.14,.01,.03]},5,{ad:0});shake(5);}
- else if(e.n==='khit'){sparks(e.x,e.y,e.z+4,7,RD,12);ring(e.x,e.y,e.z,120,RD,11);}
- else if(e.n==='kdie'){boom(e.x,e.y,e.z,190,RD);puff(9,e.x,90,e.z,9,90,{a:[.5,.08,.1],z:[.14,.01,.03]},7,{ad:0});for(let i=0;i<7;i++)spr('fdart',e.x,e.y,e.z+4,{s:rnd(.2,.36),vx:rnd(-12,12),vy:rnd(2,14),ay:-.5,vr:.5,l:36,fo:.6});}
- else if(e.n==='swap'){const E=e.tw===1?RD:SV;for(const[X,Z]of[[e.x,e.z],[e.x2,e.z2]]){ring(X,105,Z,230,E,18,{w:120,h:260});for(let i=0;i<7;i++)zip(X+rnd(-50,50),-10,X+rnd(-50,50),240,Z+3,9,i%2?SV:E,11);glow(X,105,Z,260,E.a,12,.8);}zip(e.x,112,e.x2,112,(e.z+e.z2)/2,20,E,13);for(let i=0;i<5;i++)ghost(lerp(e.x,e.x2,i/5),E.a);shake(6);}};
+// 地上的镖、飞回来的镖
+const dartl=(f,t)=>{for(let i=0;i<5;i++){const n=f['n'+i];if(!n)continue;const x=f['nx'+i],z=f['nz'+i],L=z>f.z?1:0;
+  if(n===1){fd(x,32+Math.sin(t*.12+i)*4,z,.42,t*.2+i,{sy:.55,L});Q(0,3,x,z*.9,128,32,0,0,t*.03+i,RD.a,.85,RD.z,1,.87,.11,.07);if(t%9===i)P(1,x+rnd(-34,34),rnd(4,20),z+3,{vy:rnd(1,3),w:rnd(7,15),c:RD.w,d:RD.a,l:26,p:[1]});}
+  else{const d=f.x>x?1:-1;fd(x,96+Math.sin(t*.5+i*2)*14,z,.92,t*1.2+i,{L,E:RD});Q(L,2,x-d*120,-100+z*.9,280,10,0,0,0,RD.w,.95,RD.a,1,.3);zip(x-d*rnd(60,190),96+rnd(-34,34),x+d*30,96+rnd(-20,20),z+2,3.4,t%2?SV:RD,7);link(x,96,f.x,f.y+112,z,.35,RD);}}
+ if(f.rs&&t%5===0){Q(0,3,f.x,f.z*.9,190,46,0,0,t*.05,SV.w,.9,SV.a,1,.88,.1,.06);P(1,f.x+rnd(-50,50),rnd(0,60),f.z+3,{vy:rnd(3,7),w:rnd(9,18),c:SV.w,d:SV.a,l:22,p:[1]});}};
+const dev=(e,ghost)=>{if(e.n==='mark'){ring(e.x,18,e.z,130,RD,14);sparks(e.x,16,e.z+3,5,SV,9,{ang:1.57});dust(e.x,e.z,1,34);}
+ else if(e.n==='pick'){ring(e.x,60,e.z,210,SV,18);glow(e.x,70,e.z,240,SV.a,14,.9);for(let i=0;i<6;i++){const a=i*1.047;zip(e.x+Math.cos(a)*24,64+Math.sin(a)*24,e.x+Math.cos(a)*140,64+Math.sin(a)*110,e.z+4,6,i%2?RD:SV,11);}shake(5);}};
 return{fx,bfx,pfx,frozen,frost,fbreak,parry,dartl,dev};};

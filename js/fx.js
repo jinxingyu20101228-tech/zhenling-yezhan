@@ -5,8 +5,8 @@ const WHT=[1.12,1.12,1.12],BLK=[.03,.03,.035],rnd=(a,b)=>a+Math.random()*(b-a),l
 function makeView(G,A,ST){
   const parts=[],tls=[],V={cam:[0,-205,1],sh:0,ca:0,zb:0,bw:0,bwi:0,vt:[0,0,0,0],vk:0,fl:[1,1,1,0],sw:[],dom:null,slow:0,calm:false,q:1,punch:0,ghosts:[],dark:0};
   const mkP=(x)=>({p:null,cl:null,x,fl:0,px:x,run:0,f:1,sp:[],rot:0});let R=[mkP(-230),mkP(230),mkP(0),mkP(0)];
-  // 分身：借本体的动作，换个站位再画一遍，染成赤影
-  const kage=f=>({...f,x:f.kx,z:f.kz,f:f.kf,kage:1,hs:f.khr>0?1:0,s:/^(hurt|air|held|down|clash)$/.test(f.s)?'idle':f.s,y:/^(hurt|air|held|down|clash)$/.test(f.s)?0:f.y,inv:0,hv:0});
+  // 赤旋珠的影子：同一套动作，站在场地中线的对面，染成赤影
+  const isK=f=>f.s==='mv'&&f.m==='x'&&CH[f.c].id==='dart'&&f.t>14&&f.t<186,kage=f=>({...f,x:-f.x,f:-f.f,kage:1});
   // ty 类型 L 层(0 身后 1 身前) gr 入场生长 ab 底边锚定 ho 保持比例(形状类) sg 随寿命放大
   const P=(ty,x,y,z,o)=>{if(parts.length>(V.q<.7?700:1300)){const v=parts[Math.random()*300|0];if(v)v.t=v.l;}const p={ty,x,y,z,vx:0,vy:0,ay:0,dr:1,r:0,vr:0,w:40,h:0,l:30,t:0,c:WHT,d:BLK,a:1,ad:1,p:[0,0,0,0],L:1,gr:0,sg:0,ab:0,ho:0,s:Math.random()*7,fo:.6,...o};if(!p.h)p.h=p.w;parts.push(p);return p;};
   const SELF={3:1,4:1,5:1,6:1,7:1,8:1,9:1,11:1,13:1,15:1,16:1,17:1,20:1,21:1,22:1,24:1,25:1,26:1,27:1,29:0};
@@ -160,7 +160,7 @@ function makeView(G,A,ST){
   const H2=moreFX({P,glow,ring,gring,sparks,puff,dust,rock,petals,arc,pillar,bolt,sigil,crack,boom,shock,shake,flash,impact,G,A,V,EC,lays});
   for(const k in H2)if(k[0]!=='_')FXS[k]={...FXS[k],...H2[k]};
   const add=(e,S)=>{if(e.n==='pas'){tls.push(H2._pas(e,()=>cur));return;}if(e.n==='dot'){const E=EC[S.F[e.p].c];puff(5,e.x,e.y,e.z,2,44,E,4,{ad:.3});sparks(e.x,e.y,e.z+3,4,E,9);return;}const c=S.F[e.p].c,id=CH[c].id,fn=/^a\d$/.test(e.n)?H2._atk(id,+e.n[1]):FXS[id][e.n];if(!fn)return;const M=CH[c].mv[e.n];
-    const T={fn,c,p:e.p,f:e.f,x:e.x,z:e.z,t:0,dur:M.dur+16,n:e.n,ev:[],X:d=>e.x+e.f*d,me:()=>T.fz||cur.F[e.p],live:()=>cur.F[e.p],foe:()=>cur.F[1-e.p],on(k,g){T.ev.push([k,g]);},lay:(L,g)=>lays[L].push(g),
+    const T={fn,c,p:e.p,f:e.f,x:e.x,z:e.z,t:0,dur:M.dur+16,n:e.n,ev:[],X:d=>e.x+e.f*d,me:()=>T.fz||cur.F[e.p],foe:()=>cur.F[1-e.p],on(k,g){T.ev.push([k,g]);},lay:(L,g)=>lays[L].push(g),
       ghost:c2=>addGhost(e.p,0,0,c2,0),ghostAt:(x,y,c2,f)=>addGhost(e.p,x,y,c2,f),
       spr:(k,x,y,z,s,r,a=1,fl=1)=>lays[1].push(()=>{const q=A[k];G.q(0,x,-y+z*.9,q.w*s,q.h*s,r,0,0,[1.06,1.06,1.06],a,WHT,0,...q.u);})};
     const lag=S.fr-e.fr;for(let i=0;i<Math.min(lag,20);i++){T.t++;}tls.push(T);T.t=0;T.skip=Math.max(0,Math.min(20,lag));
@@ -213,7 +213,7 @@ function makeView(G,A,ST){
     else if(e.n==='sum'){H2._sum(e,(x,c)=>addGhost(e.p,x,0.001,c,0));}
     else if(e.n==='zboom')H2._zboom(e);
     else if(e.n==='parry')H2._parry(e);
-    else if(/^(mark|kage|khit|kdie|swap)$/.test(e.n))H2._dev(e,(x,c)=>addGhost(e.p,x,0.001,c,0));
+    else if(/^(mark|pick)$/.test(e.n))H2._dev(e,(x,c)=>addGhost(e.p,x,0.001,c,0));
     else if(e.n==='fbreak')H2._fbreak(e);
     else if(e.n==='home'){const E2=EC[S.F[e.p].c],X=e.x2;for(let i=0;i<5;i++)addGhost(e.p,lerp(e.x,X,i/5),0.001,E2.a,0);P(2,(e.x+X)/2,100,e.z,{w:Math.abs(X-e.x)+140,h:46,c:E2.w,d:E2.a,l:15});glow(X,100,e.z2,300,E2.a,16,.9);ring(X,100,e.z2,240,E2,20);sparks(X,90,e.z2,14,E2,13);}
     else if(e.n==='bean'){for(let k=0;k<2;k++){const m=S.F[e.p],q=P(1,e.x,e.y,e.z+4,{w:k?34:78,c:k?WHT:E.a,l:26,fo:.8,p:[1]});q.to=e.p;q.x0=e.x;q.y0=e.y;}later.push([25,()=>{const m=cur.F[e.p];ring(m.x,m.y+110,m.z,m.en>=beanOf(m.c)?300:120,E,18);if(m.en>=beanOf(m.c)){glow(m.x,m.y+110,m.z,340,E.a,20,.8);sparks(m.x,m.y+100,m.z,16,E,14);gring(m.x,m.z,300,E);}}]);}
@@ -226,7 +226,7 @@ function makeView(G,A,ST){
   // 每 1/60 秒推进一次视图；frozen 表示绝技定格
   V.tick=(S,frozen)=>{cur=S;const sp=frozen?.12:1;G.T+=(1/60)*(frozen?.35:1);
     if(!frozen)for(const L of lays)L.length=0;
-    S.F.forEach((f,i)=>{fighter(f,i,S,frozen);if(f.kh>0)fighter(kage(f),i+2,S,frozen);});if(!frozen)for(const f of S.F){if(f.sh>0||f.bn>0)H2._aura(f,S.fr);H2._zlive(f,S.fr);if(f.s==='mv'&&f.m==='x'&&!f.ct&&f.t>16&&S.fr%10===0){const E=EC[f.c];gring(f.ox,25,UZ*2.1,E,20,{sg:-.25});}}
+    S.F.forEach((f,i)=>{fighter(f,i,S,frozen);if(isK(f))fighter(kage(f),i+2,S,frozen);});if(!frozen)for(const f of S.F){if(f.sh>0||f.bn>0)H2._aura(f,S.fr);H2._zlive(f,S.fr);if(f.s==='mv'&&f.m==='x'&&!f.ct&&f.t>16&&S.fr%10===0){const E=EC[f.c];gring(f.ox,25,UZ*2.1,E,20,{sg:-.25});}}
     if(!frozen){later=later.filter(q=>{if(--q[0]<=0){q[1]();return false;}return true;});for(let i=tls.length-1;i>=0;i--){const T=tls[i];let n=1+(T.skip>0?1:0);while(n--){T.t++;if(n&&T.skip)T.skip--;const q0=G.q;G.q=(...a)=>{lays[1].push(()=>G.q(...a));};try{T.fn(T,T.t);}finally{G.q=q0;}if(T.ev.length)T.ev=T.ev.filter(q=>{if(q[0]<=T.t){q[1]();return false;}return true;});}if(T.t>T.dur)tls.splice(i,1);}
       if(V.dom&&++V.dom.t>V.dom.dur+20)V.dom=null;}
     let wr=0;const N0=parts.length;for(let i=0;i<N0;i++){const p=parts[i];p.t+=sp;if(p.t>=p.l)continue;parts[wr++]=p;if(p.to!==undefined){const m=S.F[p.to],u=p.t/p.l,k=u*u;p.x=lerp(p.x0,m.x,k);p.y=lerp(p.y0,m.y+110,k)+Math.sin(u*3.1416)*120;continue;}p.x+=p.vx*sp;p.y+=p.vy*sp;p.vy+=p.ay*sp;if(p.dr!==1){const d=Math.pow(p.dr,sp);p.vx*=d;p.vy*=d;}p.r+=p.vr*sp;if(p.bo&&p.y<8&&p.vy<0){p.y=8;p.vy*=-.35;p.vx*=.6;p.vr*=.5;}}parts.length=wr;
@@ -251,7 +251,7 @@ function makeView(G,A,ST){
     for(const p of parts)if(p.L===0)drawP(p);for(const g of lays[0])g();
     for(const g of V.ghosts){const a=(1-g.t/16)*.6;for(const q of g.s)if(q.length===6)G.q(0,g.f<0?2*g.x0-q[0]+g.dx:q[0]+g.dx,q[1]+g.dy,q[2]*g.f,q[3],q[4]*g.f,1,0,WHT,a,g.c,0,...q[5]);}
     for(const h of held){const q=A.paper,k=h.t<4?.7+h.t*.1:1.08,sh=h.t>4?Math.sin(h.t*1.7)*4:0;G.q(0,h.x+sh,-100*k+h.z*.9,q.w*k*h.f,q.h*k,sh*.012,h.t<4?.7:h.t>18?(h.t-18)/14:0,0,[1,1,1],1,h.t>18?h.E.a:WHT,0,...q.u);}
-    const o=S.F[0].z<=S.F[1].z?[0,1]:[1,0];if(S.F[o[0]].s==='mv'&&S.F[o[1]].s!=='mv'&&Math.abs(S.F[0].z-S.F[1].z)<8)o.reverse();for(const i of o)if(S.F[i].kh>0){const k=kage(S.F[i]);G.q(1,k.x,k.z*.9+3,150,30,0,0,0,[0,0,0],.6,BLK,0,0);drawF(k,i+2);}for(const i of o)drawF(S.F[i],i);
+    const o=S.F[0].z<=S.F[1].z?[0,1]:[1,0];if(S.F[o[0]].s==='mv'&&S.F[o[1]].s!=='mv'&&Math.abs(S.F[0].z-S.F[1].z)<8)o.reverse();for(const i of o)if(isK(S.F[i])){const k=kage(S.F[i]);G.q(1,k.x,k.z*.9+3,150,30,0,0,0,[0,0,0],.6,BLK,0,0);drawF(k,i+2);}for(const i of o)drawF(S.F[i],i);
     for(const p of parts)if(p.L===1)drawP(p);for(const g of lays[1])g();
     }if(V.zb>.4&&!hid){G.flush(A.tex);G.cam=[0,0,1];G.q(22,0,0,vw,vh,0,0,1,WHT,Math.min(.5,V.zb*.3),WHT,1,.45);G.flush(A.tex,[0,0,1]);G.cam=c;}
     G.flush(A.tex);
