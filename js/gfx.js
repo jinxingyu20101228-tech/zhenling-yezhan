@@ -46,7 +46,7 @@ else if(ty==16){float y=(1.-q.y)*.5;float w=mix(p.x,1.,pow(y,1.4))*.86;float sw=
  float n=N(vec2(an*.32+T*.95+y*.4+s,y*1.1-T*.22+an*.06)).r,m=N(vec2(an*.6+T*1.7,y*2.+s-an*.1)).a;float e=1.-abs(x)-(m-.5)*.3;float b=n*1.15+m*.25-.28+.28*(1.-abs(x))-t*t*1.1;b*=smoothstep(0.,.12,e)*smoothstep(0.,.08,y)*smoothstep(1.,.86,y+m*.1);
  a=smoothstep(.2,.26,b);col=b>.68?mix(A,vec3(1.28),.8):b>.5?mix(A,vec3(1.15),.25):b>.34?A:Z;}
 else if(ty==17){float y=(1.-q.y)*.5;float n=N(vec2(q.x*.3+s,y*sz.y/sz.x*.18*1.6+T*1.5)).r,m=N(vec2(q.x*.7+s,y*.8+T*2.4)).g;float hg=p.x;float w=(.55+.35*smoothstep(.25,0.,y))*(1.-pow(y/max(hg,.01),2.2));
- float b=w-abs(q.x)-(n-.45)*.75*(.3+y)-(m-.5)*.25;b-=t*t*.9;a=smoothstep(0.,.03,b)*step(y,hg);col=b>.42?mix(A,vec3(1.32,1.24,.96),.85):b>.24?mix(A,vec3(1.5),.35):b>.1?A:Z;}
+ float b=w-abs(q.x)-(n-.45)*.75*(.3+y)-(m-.5)*.25;b-=t*t*.9;a=smoothstep(0.,.03,b)*step(y,hg);col=b>.42?mix(A,vec3(1.32,1.24,.96),.85):b>.24?mix(A,vec3(1.5),.35):b>.1?A:Z;if(p.y>.5){col=b>.36?Z:b>.2?mix(Z,A,.4):b>.07?A:vec3(1.12,.5,.95);ad=0.;}}
 else if(ty==18){float n=N(q*.13+s).r,m=N(q*.17+s*3.).b;float r=.82-(n-.5)*.7;float e=r-d;a=smoothstep(0.,.03,e);float l=dot(normalize(vec3(q+(vec2(n,m)-.5)*1.6,.7)),normalize(vec3(-.5,-.8,.5)));col=l>.45?A*1.25:l>.05?A:Z;if(e<.055)col=vec3(.04,.03,.03);
  float cr=smoothstep(.05,.0,abs(m-.33));if(p.x>0.&&e>.05)col=mix(col,c1.rgb*vec3(2.6,1.7,.8)+.3,cr*p.x);ad=0.;}
 else if(ty==19){float an=atan(q.y,q.x);float n=N(vec2(an*.32+T*.05,d*.5-T*.35)).r,m=N(vec2(an*.95-T*.08,d*.9-T*.7)).g;float r=.42;float e=d-r;if(e<0.){a=1.;col=mix(vec3(.01),A*.9,smoothstep(-.05,0.,e));ad=0.;}
