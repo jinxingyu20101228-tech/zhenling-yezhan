@@ -12,6 +12,8 @@ const rep=(n,t0,dt,fn)=>Array.from({length:n},(_,i)=>fn(t0+i*dt,i));
 // 判定附加：tug:[帧数,距离] 把人拽到身前（负数为身后）；pas 打中后留下小被动；slow 减速；heal 吸血
 // 段附加：tp 瞬身绕背；cast:[帧,小被动] 不用打中也会放出
 const FIN={hs:9,kx:14,ky:9,big:1};
+// 会飞的箭：每帧推进 100，同一支箭只打中一次。三百五十以外力道减弱：掉血但不打断，对手可以顶着箭走过来
+const arrow=(t0,g,d,o)=>Array.from({length:6},(_,i)=>[t0+i,80+i*100,170,i>2?d*.75:d,{self:0,g,st:27,dz:40,...o,far:i>2?1:0}]);
 const BAS={
 // 陆烬：揪领拉近 → 回旋踢种下火种 → 原地挑空
 fire:[[20,9,6,[[5,54,112,18]],[[0,'wind'],[3,'jab']],6],[21,10,7,[[6,54,112,18]],[[0,'wind2'],[4,'cross']],6],[27,15,11,[[8,92,190,16,{tug:[9,64],kx:0,st:36}]],[[0,'low'],[5,'claw'],[11,'back']],0],[29,17,14,[[8,52,118,10],[13,52,118,10,{pas:'ember',st:36}]],[[0,'low'],[5,'twirl'],[11,'kickH']]],[37,0,16,[[10,56,130,34,{hs:9,kx:.6,ky:13,big:1}]],[[0,'crouch'],[8,'upper']]]],
@@ -45,10 +47,10 @@ light:[[16,8,6,[[5,54,112,14]],[[0,'low'],[2,'jab']],7],[16,8,6,[[5,54,112,14]],
 blood:[[23,12,9,[[7,72,148,20,{heal:3}]],[[0,'wind'],[5,'claw']]],[31,18,13,[[9,120,240,14,{tug:[11,72],kx:0,st:40,heal:4}]],[[0,'wind2'],[6,'cast'],[12,'back']],0],[30,18,14,[[8,64,140,11,{heal:3}],[13,64,140,11,{heal:3}]],[[0,'low'],[6,'claw2'],[11,'claw']]],[42,0,18,[[13,74,178,30,{hs:8,kx:.6,ky:11,big:1,heal:6,pas:'bats'}]],[[0,'crouch'],[11,'upper']]]],
 // 温时：两下指针 → 按停对手 → 推开，残影留在原地再打一遍
 time:[[25,13,10,[[8,84,168,22]],[[0,'wind'],[6,'jab']]],[25,13,10,[[8,84,168,22]],[[0,'wind2'],[6,'back']]],[33,20,15,[[10,90,190,16,{kx:0,st:60}]],[[0,'raise'],[8,'cast']]],[42,0,19,[[14,80,190,28,{hs:8,kx:2,ky:6,big:1}]],[[0,'over'],[12,'slam']],3,{cast:[14,'echo']}]],
-// 晏星：站定拉弓，两箭探、双箭压，最后后跳一箭把人射开。够得远但每箭都轻
-star:[[25,14,10,[[8,122,244,14,{dz:38}]],[[0,'draw'],[7,'shoot']],0],[26,15,11,[[9,122,244,14,{dz:38}]],[[0,'draw'],[8,'shoot']],0],[32,19,14,[[8,122,244,9,{dz:38}],[14,122,244,10,{dz:38}]],[[0,'draw'],[7,'shoot'],[10,'draw'],[13,'shoot']],0],[44,0,20,[[13,130,270,26,{hs:7,kx:13,ky:7,big:1,dz:42}]],[[0,'hop'],[8,'draw'],[12,'shoot']],-7]],
-// 霍凛：长枪点、扫、连刺三下，跃起砸落把人冻在原地
-frost:[[27,15,11,[[8,92,184,18]],[[0,'wind'],[6,'stab']],3],[29,16,12,[[9,88,190,18]],[[0,'wind2'],[7,'sweep']],3],[33,20,15,[[7,94,188,7],[12,94,188,7],[17,94,188,9]],[[0,'low'],[5,'stab'],[10,'thrust'],[15,'stab']],2],[46,0,21,[[15,90,196,30,{hs:9,kx:0,st:54,big:1,ice:50}]],[[0,'hop'],[12,'pound']],3]],
+// 晏星：站定拉弓，两箭探、双箭压，最后后跳一箭把人射开。大半个屏幕都够得着，但每箭都轻
+star:[[27,15,14,arrow(8,1,14),[[0,'draw'],[7,'shoot']],0,{R:665}],[28,16,15,arrow(9,1,14),[[0,'draw'],[8,'shoot']],0,{R:665}],[36,22,20,[...arrow(8,1,9),...arrow(15,2,10)],[[0,'draw'],[7,'shoot'],[10,'draw'],[14,'shoot']],0,{R:665}],[46,0,21,arrow(13,1,26,{hs:7,kx:13,ky:7,big:1,dz:46}),[[0,'hop'],[8,'draw'],[12,'shoot']],-7,{R:665}]],
+// 霍凛：长枪点、扫、连刺三下，跃起砸落。每次收尾留一层霜印
+frost:[[27,15,11,[[8,92,184,18]],[[0,'wind'],[6,'stab']],3],[29,16,12,[[9,88,190,18]],[[0,'wind2'],[7,'sweep']],3],[33,20,15,[[7,94,188,7],[12,94,188,7],[17,94,188,9]],[[0,'low'],[5,'stab'],[10,'thrust'],[15,'stab']],2],[46,0,21,[[15,90,196,30,{hs:9,kx:0,st:40,big:1}]],[[0,'hop'],[12,'pound']],3]],
 // 鬼相：叉住拖回来 → 砸地掀起，落回一滩狱火里
 demon:[[31,17,13,[[10,122,248,28]],[[0,'wind'],[8,'stab']]],[34,19,15,[[12,112,258,28]],[[0,'wind2'],[10,'sweep']]],[42,27,21,[[9,126,250,14],[17,140,280,18,{tug:[13,120],kx:0,st:42}]],[[0,'low'],[7,'stab'],[12,'wind'],[15,'stab'],[21,'back']]],[54,0,25,[[19,112,340,44,{hs:12,kx:.5,ky:13,big:1,dz:92}]],[[0,'over'],[16,'pound']],4,{cast:[19,'pool']}]]};
 // 小被动：放出后独立存在，自己计时出伤，主人被打断也不消失。m：stay 留在原地，foe 贴着对手，seek 往前追，back 飞出再飞回
@@ -73,7 +75,7 @@ const PAS={
  pool:{m:'stay',H:[...[26,42,58].map(t=>h(t,0,380,7,{dot:1,dz:92,y1:160})),h(74,0,380,18,{ky:9,kx:0,hs:5,dz:92,y1:420})]}};
 for(const k in PAS)PAS[k].dur=Math.max(...PAS[k].H.map(q=>q.t));
 // 普攻伤害系数：由大量电脑对战迭代得出
-const PW={fire:0.97,water:0.67,metal:0.89,wood:0.91,volt:1.16,earth:1.03,wind:0.92,ink:0.87,ghost:0.93,void:1.11,hole:1,meteor:0.88,dark:0.96,light:0.83,blood:0.96,time:1.02,star:1,frost:.95};
+const PW={fire:0.97,water:0.67,metal:0.89,wood:0.91,volt:1.16,earth:1.03,wind:0.92,ink:0.87,ghost:0.93,void:1.11,hole:1,meteor:0.88,dark:0.96,light:0.83,blood:0.96,time:1.02,star:1.12,frost:.95};
 const basics=id=>Object.fromEntries(BAS[id].map(([dur,nx,cn,H,ps,mv=4,o],i,A)=>['a'+(i+1),{dur,nx:nx||99,cn,nl:i===A.length-1?1:0,mo:mv?[[mv<0?4:2,Math.max(5,H[0][0])+(mv<0?5:0),mv]]:null,hits:H.map(([t,dx,w,d,q],k)=>h(t,dx,w,Math.round(d*(PW[id]||1)),{hs:H.length>1?3:4,kx:2.5,st:k===H.length-1&&H.length>1?34:id==='volt'?32:27,g:30+k*2,...q})),ps,R:H[0][1]+H[0][2]/2,...o}]));
 const CH=[
 {id:'fire',n:'陆烬',el:'火',world:'现代怪谈',tag:'近战爆发',hp:915,sp:6,c1:'#ff7a1c',c2:'#d4140f',c3:'#ffe49a',
@@ -244,40 +246,47 @@ const CH=[
   rk:{dur:88,cn:80,aim:680,arm:[0,30],hits:[at(12,0,340,20,{kx:0,ky:7,st:70,pull:.7,y1:560}),...rep(5,22,7,t=>at(t,0,360,14,{kx:0,ky:5.6,st:50,pull:.8,y1:560})),at(70,0,440,92,{ky:14,kx:6,hs:12,big:2,y1:600})],ps:[[0,'pray'],[10,'raise'],[34,'spread'],[60,'wind'],[70,'thrust'],[80,'proud']]},
   // 零时刻：全场静止，伤害全部攒到时间恢复的那一刻
   x:{dur:196,aim:1800,hits:[at(16,0,560,20,{ct:1,y1:640,dz:260,kx:0,ky:6,st:70}),at(24,0,700,6,{nd:1,dz:300,hold:[126,0,150,0,1]}),...rep(8,118,3,t=>at(t,0,700,11,{nd:1,dz:300,kp:1})),at(144,0,1000,215,{nd:1,dz:300,ky:18,kx:6,big:3,rel:1})],ps:[[0,'raise'],[24,'cast'],[60,'pray'],[112,'raise'],[144,'slam'],[170,'proud']]}}},
-{id:'star',n:'晏星',el:'星',world:'古风修仙',tag:'远程拉扯',hp:800,sp:6.2,c1:'#ffec70',c2:'#2b3aa8',c3:'#fffce8',
+{id:'star',n:'晏星',el:'星',world:'古风修仙',tag:'远程拉扯',bean:5,hp:840,sp:6.2,c1:'#ffec70',c2:'#2b3aa8',c3:'#fffce8',
  line:'她数过天上的星，少的那几颗都在她箭囊里。',
  pa:'隔着老远放箭，最后后跳一箭把人射开',sk:['贯星','星雨','贯星·北斗','万星归弦','星雨·穿月','踏星'],gl:['贯','落','斗','弦','望','踏'],
  mv:{...basics('star'),
-  s1:{dur:50,cn:42,lk:30,rg:620,hits:[...rep(9,14,2,(t,i)=>at(t,80+i*60,170,44,{g:1,kx:3,st:44,dz:44})),at(36,330,640,40,{kx:3,ky:9,dz:50,big:1})],ps:[[0,'draw'],[13,'shoot'],[34,'proud']]},
+  s1:{dur:50,cn:42,lk:30,rg:680,hits:[...rep(10,14,2,(t,i)=>at(t,80+i*60,170,44,{g:1,kx:3,st:44,dz:44})),at(36,350,700,40,{kx:3,ky:9,dz:50,big:1})],ps:[[0,'draw'],[13,'shoot'],[34,'proud']]},
   s2:{dur:64,lk:48,cn:56,aim:580,rg:580,hits:[at(18,0,280,14,{kx:0,st:44,dz:62}),...rep(6,23,5,t=>at(t,0,290,11,{kx:0,st:42,pull:.2,dz:64,y1:420})),at(54,0,330,36,{ky:10.5,kx:2,big:1,dz:68,y1:460})],ps:[[0,'drawUp'],[8,'shootUp'],[24,'drawUp'],[30,'shootUp'],[46,'proud']]},
   // 踏星：无敌后跳，原地留下一座星阵
   s3:{dur:32,cn:20,rg:0,inv:[1,16],mo:[[2,14,-15]],cast:[4,'snare'],hits:[],ps:[[0,'hop'],[14,'crouch'],[24,'proud']]},
   lk:{dur:86,cn:78,aim:700,arm:[0,30],hits:[at(12,0,350,18,{kx:0,ky:7,st:70,pull:.7,y1:560}),...rep(7,22,6,t=>at(t,0,340,13,{kx:0,ky:5.2,st:46,pull:.6,y1:560})),at(68,0,440,90,{ky:14,kx:6,hs:12,big:2,y1:600})],ps:[[0,'raise'],[10,'spread'],[56,'draw'],[67,'shoot'],[78,'proud']]},
   rk:{dur:88,cn:80,aim:680,arm:[0,30],hits:[at(12,0,350,18,{kx:0,ky:7,st:70,pull:.7,y1:560}),at(24,0,360,14,{hold:[42,0,190,0,1],y1:640}),...rep(5,30,6,t=>at(t,0,420,10,{kp:1,y1:640})),at(68,0,460,100,{ky:13,kx:8,hs:14,big:2,y1:640,rel:1})],ps:[[0,'raise'],[14,'draw'],[67,'shoot'],[80,'proud']]},
-  x:{dur:190,aim:1800,hits:[at(16,0,560,20,{ct:1,y1:640,dz:260,kx:0,ky:6,st:70}),at(24,0,700,6,{nd:1,dz:300,hold:[112,0,170,0,1]}),...rep(12,34,8,t=>at(t,0,700,8,{nd:1,dz:300,kp:1})),at(132,0,1000,210,{nd:1,dz:300,ky:18,kx:6,big:3,rel:1})],ps:[[0,'raise'],[24,'spread'],[90,'drawUp'],[131,'shootUp'],[164,'proud']]}}},
-{id:'frost',n:'霍凛',el:'霜',world:'古风修仙',tag:'长枪反击',hp:890,sp:5.8,c1:'#9fd4ff',c2:'#244a94',c3:'#ffffff',
+  // 万星归弦：踩着五颗星在空中穿行，每到一颗放三箭，走完正好连成五芒星；最后悬在正上方一箭贯下，星阵再整个炸开
+  x:{dur:214,aim:1800,path:[[0,-230,0],[22,-230,0],[29,-300,26],[42,-300,26],[47,0,590],[56,0,590],[61,300,26],[70,300,26],[75,-470,370],[84,-470,370],[89,470,370],[98,470,370],[103,-300,26],[110,-300,26],[116,0,610],[146,0,610],[166,-330,0],[214,-330,0]],
+   hits:[at(16,0,560,20,{ct:1,y1:640,dz:260,kx:0,ky:6,st:70}),at(24,0,700,6,{nd:1,dz:300,hold:[134,0,210,0,1]}),...[33,37,41,50,54,64,68,78,82,92,96].map(t=>at(t,0,700,8,{nd:1,dz:300,kp:1})),at(142,0,700,120,{nd:1,dz:300,kp:1,hs:10,big:1}),at(156,0,1000,170,{nd:1,dz:300,ky:18,kx:6,big:3,rel:1})],
+   ps:[[0,'raise'],[22,'hop'],[29,'drawUp'],[42,'dash'],[47,'drawDn'],[56,'dash'],[61,'drawUp'],[70,'dash'],[75,'draw'],[84,'dash'],[89,'draw'],[98,'dash'],[103,'raise'],[110,'hop'],[116,'drawDn'],[139,'shootDn'],[148,'air'],[164,'crouch'],[176,'proud']]}}},
+{id:'frost',n:'霍凛',el:'霜',world:'古风修仙',tag:'霜印追击',bean:5,hp:890,sp:5.8,c1:'#9fd4ff',c2:'#244a94',c3:'#ffffff',
  line:'守过的那条河早就冻住了，他还站在河心。',
- pa:'长枪点扫连刺，跃起砸落把人冻住',sk:['寒星','冰棘','寒星·冰狱','霜河一枪','冰棘·千枪','架枪','回枪'],gl:['寒','棘','封','河','枪','架','回'],
+ pa:'长枪点扫连刺。技能和普攻收尾攒霜印，满三层就冰封爆开',sk:['寒星','冰棘','寒星·冰狱','霜河一枪','冰棘·千枪','架枪','回枪','追枪'],gl:['寒','棘','封','河','枪','架','回','追'],
  mv:{...basics('frost'),
-  // 寒星：挺枪突进，贴到人就停住，再把枪尖的寒气炸开
-  s1:{dur:50,cn:42,lk:30,rg:470,stop:96,mo:[[9,20,27]],hits:[...rep(6,10,2,t=>h(t,84,190,42,{g:1,kx:5,st:42,dz:54})),h(27,96,280,44,{kx:3,ky:9,big:1,dz:60})],ps:[[0,'wind'],[8,'rush'],[12,'stab'],[26,'thrust'],[38,'proud']]},
+  // 寒星：掷出冰枪，钉在对手身后。五秒内再按技能一就是追枪：整个人闪到枪那里，拔枪横扫
+  s1:{dur:44,cn:34,lk:26,rg:610,stick:27,hits:rep(7,12,2,(t,i)=>at(t,90+i*80,170,50,{g:1,kx:3,st:52,dz:48})),ps:[[0,'over'],[10,'slam'],[24,'proud']]},
+  s4:{dur:34,cn:22,lk:12,inv:[1,10],hits:[h(8,0,310,44,{kx:2,ky:8.5,hs:6,big:1,dz:72,y1:420})],ps:[[0,'rush'],[6,'sweep'],[14,'twirl'],[24,'proud']]},
+  // 冰棘：冰柱炸开后，地上留一条冰道：自己在上面跑得更快，对手会打滑变慢
   s2:{dur:58,lk:46,cn:52,rg:540,hits:[...rep(5,18,5,(t,i)=>at(t,110+i*98,200,50,{g:1,kx:0,st:52,dz:58,ice:40})),at(46,310,640,58,{ky:10,kx:2,big:1,dz:64,y1:420})],ps:[[0,'over'],[15,'pound'],[40,'raise']]},
   // 架枪：摆好架势，这段时间被普攻或技能打到就不掉血，反手一枪把对方冻住
   s3:{dur:48,cn:42,rg:0,ctr:[3,38],hits:[],ps:[[0,'guard'],[40,'idle']]},
   sx:{dur:38,cn:26,inv:[1,18],hits:[h(8,72,250,56,{kx:0,st:62,ice:58,big:1,hs:8,dz:74,y1:420})],ps:[[0,'wind'],[5,'stab'],[24,'proud']]},
   lk:{dur:86,cn:78,aim:700,arm:[0,30],hits:[at(12,0,350,20,{kx:0,ky:7,st:70,pull:.7,y1:560}),at(22,0,360,16,{hold:[44,0,60,0,1],y1:640}),...rep(6,28,6,t=>at(t,0,420,11,{kp:1,y1:640})),at(68,0,440,92,{ky:14,kx:5,hs:14,big:2,y1:640,rel:1})],ps:[[0,'raise'],[12,'pound'],[40,'pray'],[58,'over'],[68,'slam'],[78,'proud']]},
   rk:{dur:88,cn:80,aim:680,arm:[0,30],hits:[at(12,0,350,20,{kx:0,ky:7,st:70,pull:.7,y1:560}),...rep(9,20,5,t=>at(t,0,360,10,{kx:0,ky:5,st:46,pull:.6,y1:560})),at(70,0,460,94,{ky:14,kx:7,hs:12,big:2,y1:600})],ps:[[0,'wind'],[12,'stab'],[20,'thrust'],[26,'stab'],[32,'thrust'],[38,'stab'],[44,'thrust'],[50,'stab'],[56,'thrust'],[62,'wind'],[69,'stab'],[80,'proud']]},
-  // 霜河一枪：整条河冻住，枪影来回穿过，最后一枪把冰面连人一起震碎
-  x:{dur:188,aim:1800,hits:[at(16,0,560,20,{ct:1,y1:640,dz:260,kx:0,ky:6,st:70}),at(24,0,700,6,{nd:1,dz:300,hold:[112,0,40,0,1]}),...rep(10,36,8,t=>at(t,0,700,9,{nd:1,dz:300,kp:1})),at(132,0,1000,210,{nd:1,dz:300,ky:18,kx:6,big:3,rel:1})],ps:[[0,'raise'],[20,'pound'],[34,'rush'],[110,'over'],[132,'stab'],[164,'proud']]}}}
+  // 霜河一枪：两杆冰枪交叉把人架住 → 自己退到远处长蓄力 → 掷出巨枪钉穿冻住 → 从冰像旁一掠而过 → 背后整座冰炸开
+  x:{dur:210,aim:1800,path:[[0,-230,0],[26,-230,0],[40,-640,0],[126,-640,0],[136,-520,60],[146,430,0],[210,430,0]],
+   hits:[at(16,0,560,20,{ct:1,y1:640,dz:260,kx:0,ky:6,st:70}),at(24,0,700,6,{nd:1,dz:300,hold:[134,0,96,0,1]}),...rep(8,40,10,t=>at(t,0,700,6,{nd:1,dz:300,kp:1})),at(125,0,700,150,{nd:1,dz:300,kp:1,hs:12,big:1}),at(158,0,1000,190,{nd:1,dz:300,ky:18,kx:6,big:3,rel:1})],
+   ps:[[0,'raise'],[14,'pound'],[26,'dash'],[40,'over'],[118,'over'],[121,'slam'],[132,'rush'],[146,'low'],[156,'proud']]}}}
 ];
 
-for(const c of CH){const K=Object.keys(c.mv).filter(k=>/^a\d/.test(k));c.nh=K.reduce((n,k)=>n+c.mv[k].hits.length,0);c.reach=c.mv.a1.R;} // 整套普攻的判定数、第一段手长
+for(const c of CH){const K=Object.keys(c.mv).filter(k=>/^a\d/.test(k));c.nh=K.reduce((n,k)=>n+new Set(c.mv[k].hits.map(h=>h.g<20&&h.g!==h.t?h.g:'t'+h.t)).size,0);c.reach=c.mv.a1.R;} // 整套普攻的判定数、第一段手长
 // 绝技总伤害只看豆数，豆越多越疼：四豆 410，五豆 520，萧渡七豆 640。殷阙也要七豆：固定扣对手血量上限的六成五，再加一百
 const ULT={4:410,5:520,7:640}; // 萧渡的变身冲击只算一半，变身后的鬼相本身已经很强
 for(const c of CH){const x=c.mv.x;if(x.fix)continue;const k=ULT[c.bean||4]*(x.tf?.5:1)/x.hits.reduce((n,h)=>n+h.d,0);for(const h of x.hits)h.d=Math.round(h.d*k);}
 const SEL=CH.map((c,i)=>i).filter(i=>!CH[i].hid),NSEL=SEL.length,beanOf=c=>CH[c].bean||4; // 可选角色；各角色绝技所需豆数，也是上限
 // 技能冷却（秒）：[技能一, 技能二]。位移、短手的快一些，控制强、范围大的慢一些；打出连携时再加 3 秒
-const CDS={fire:[9,12],water:[10,13],metal:[9,12],wood:[11,13],volt:[8,12],earth:[11,14],wind:[10,12],ink:[10,13],ghost:[8,11,14],void:[9,12,18],demon:[10,13],hole:[10,13],meteor:[10,14],dark:[10,12],light:[8,13],blood:[11,14],time:[12,14],star:[9,13,13],frost:[10,14,15]};
+const CDS={fire:[9,12],water:[10,13],metal:[9,12],wood:[11,13],volt:[8,12],earth:[11,14],wind:[10,12],ink:[10,13],ghost:[8,11,14],void:[9,12,18],demon:[10,13],hole:[10,13],meteor:[10,14],dark:[10,12],light:[8,13],blood:[11,14],time:[12,14],star:[9,13,13],frost:[11,14,15]};
 const cdOf=(c,k)=>CDS[CH[c].id][k]*60;
 const WAKE=1800,DOWN=14,CDB=900; // 破势 15 秒，跨技能、倒地都不会提前恢复
 const CINE=78,ROUND=90*60;
@@ -286,7 +295,7 @@ const ev=(S,k,n,p,x,y,z,f,e)=>EV.push({fr:S.fr,k:S.rd+':'+k,n,p,x,y,z,f,...e});
 
 // 开局两人相距 760：骸骨擒最远能抓到的距离再加一半，谁都不能一上来就起手
 const mkF=(c,i,wins)=>({c,i,x:i?380:-380,y:0,z:25,vx:0,vy:0,vz:0,f:i?-1:1,hp:CH[c].hp,en:wins?.en??1,gb:0,bp:0,s:'idle',t:0,m:'',ox:0,oz:0,of:1,gh:0,ct:0,sr:0,qk:0,
-  c1:0,c2:0,m1:1,m2:1,wk:0,cb:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lp:0,lx:0,lz:0,sn:0,zb:0,zc:0,lf:0,im:0,ui:0,hc:0,zd:0,zdx:0,zdz:0,zdf:1,zdh:0,zdc:0,zo:0,zox:0,zoz:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
+  c1:0,c2:0,m1:1,m2:1,wk:0,cb:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lc:0,lcx:0,lcz:0,ir:0,irx:0,irz:0,fm:0,ft:0,fs:-1,lp:0,lx:0,lz:0,sn:0,zb:0,zc:0,lf:0,im:0,ui:0,hc:0,zd:0,zdx:0,zdz:0,zdf:1,zdh:0,zdc:0,zo:0,zox:0,zoz:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
 const TM=a=>Array.isArray(a)?a:[a];
 // 三人队：谁倒下谁换下一位，赢的留场；一人队：三局两胜。T 是名单，w 是已击倒对方的次数
 const newMatch=(a,b,za,zb)=>{const T=[TM(a),TM(b)];return{Z:[za||[],zb||[]],fr:0,rd:1,ph:'intro',pt:0,tm:ROUND,fz:0,cn:-1,win:-1,T,F:[mkF(T[0][0],0),mkF(T[1][0],1)]};};
@@ -299,7 +308,7 @@ const C0=f=>CH[f.c].mv[f.m];
 const lastHit=M=>M._l??(M._l=Math.max(...M.hits.map(h=>h.t)));
 const canPo=(f,o)=>((o.s==='mv'&&o.m[0]!=='a'&&!o.ct&&o.t<=lastHit(C0(o))+2)||!!o.dm)&&!(o.s==='mv'&&o.ct)&&f.s!=='down'&&f.hp>0&&!(f.s==='mv'&&f.m==='x');
 const canGo=f=>f.s==='idle'||f.s==='run';
-const LAMP=360,SHIELD=480,UZ=270; // 护盾持续 8 秒；绝技的危险范围（离场地中心）
+const LANCE=300,ICE=300,LAMP=360,SHIELD=480,UZ=270; // 护盾持续 8 秒；绝技的危险范围（离场地中心）
 function start(S,f,o,m,inp){
   if(m==='a1'&&f.sh>0&&CH[f.c].mv.as)m='as';
   const M=CH[f.c].mv[m];
@@ -307,7 +316,7 @@ function start(S,f,o,m,inp){
   if(inp&B.L&&!(inp&B.R))f.f=-1;else if(inp&B.R&&!(inp&B.L))f.f=1;else f.f=o.x>=f.x?1:-1;
   if(m==='lk'||m==='rk'||m==='x')f.f=o.x>=f.x?1:-1;
   f.inv=Math.min(f.inv,4);f.bi=0; // 护体、破势的无敌：出手后只再保留 4 帧
-  f.bp=(m==='lk'||m==='rk')&&f.gb?1:0;f.gb=0;
+  f.bp=(m==='lk'||m==='rk')&&f.gb?1:0;if(m!=='s4')f.gb=0;
   f.s='mv';f.m=m;f.t=0;f.vx=0;f.vz=0;f.gh=0;f.ct=0;f.sr++;f.buf=0;f.y=0;f.vy=0;
   if(m==='x'){ // 绝技一律在地图正中央打：把对手拉到中心，施法者站在一侧，场景和特效才能完整看到
     const g=M.sd||230;f.x=-f.f*g;if(o.inv<=0&&o.hp>0){f.z=o.z;o.x=0;o.vx=0;o.tg=0;}ev(S,f.i+'.'+f.sr+'ctr','ctr',f.i,0,0,f.z,f.f);}
@@ -329,9 +338,10 @@ function act(S,f,o,inp){
   if(b===B.X&&f.en>=beanOf(f.c)&&(free||(mv&&f.m!=='x'&&f.t>=xc(mv,f.m))))return start(S,f,o,'x',inp);
   if(b===B.S3&&CH[f.c].mv.s3&&can){if(f.sh>0||f.lp>0)return start(S,f,o,'sx',inp);if(f.c3<=0)return start(S,f,o,'s3',inp);return;}
   if(b===B.S2&&f.c2<=0){
-    if((mv&&f.m==='s1'&&f.t>=mv.lk)||f.lk>0)return start(S,f,o,'lk',inp);
-    if(can&&f.m!=='s1'||free)return start(S,f,o,'s2',inp);
+    if((mv&&(f.m==='s1'||f.m==='s4')&&f.t>=mv.lk)||f.lk>0)return start(S,f,o,'lk',inp);
+    if(can&&f.m!=='s1'&&f.m!=='s4'||free)return start(S,f,o,'s2',inp);
   }
+  if(b===B.S1&&f.lc>0&&(free||(mv&&f.m==='s1'&&f.t>=mv.stick+1)||(mv&&f.m!=='x'&&f.t>=mv.cn)))return start(S,f,o,'s4',inp);
   if(b===B.S1&&f.c1<=0){if((mv&&f.m==='s2'&&f.t>=mv.lk)||f.l2>0)return start(S,f,o,'rk',inp);if(can)return start(S,f,o,'s1',inp);}
   if(b===B.A){
     if(free)return start(S,f,o,'a1',inp);
@@ -358,8 +368,10 @@ function hit(S,a,b,H,i){
   if(H.ex)d=H.d;if(b.im>0)d=0; // 斩命符不受连招递减；金身符期间不掉血
   if(H.dot){d=Math.min(d,b.hp-1);leech(a,d);if(H.heal&&a.hp>0)a.hp=Math.min(CH[a.c].hp,a.hp+H.heal);if(d>0){b.hp-=d;b.cdm+=d;ev(S,a.i+'.'+a.sr+'h'+i,'dot',a.i,b.x,b.y+105,b.z,a.of,{d});}return;} // 灼烧：只掉血，不打断
   b.hp=Math.max(0,b.hp-d);b.cmb++;b.cdm+=d;leech(a,d);
+  // 霜印：霍凛的技能和普攻收尾各留一层，每次出招只算一次；满三层立刻冰封并爆开
+  let brk=0;if(CH[a.c].id==='frost'&&a.fs!==a.sr&&a.m!=='x'&&a.m!=='p'&&(a.m[0]!=='a'||C0(a).nl)){a.fs=a.sr;b.fm++;b.ft=480;if(b.fm>=3){b.fm=0;brk=1;if(!(b.im>0)){const q=Math.min(b.hp,40);b.hp-=q;b.cdm+=q;leech(a,q);}ev(S,a.i+'.'+a.sr+'fb','fbreak',a.i,b.x,b.y+105,b.z,a.of);}}
   // 攒豆：每次出招只算一次。单放技能 1 个；连携整套合计 2 个
-  if(!a.gb&&(a.m==='s1'||a.m==='s2'||a.m==='lk'||a.m==='rk')){a.gb=1;const g=a.m[0]==='s'?1:2-a.bp,n=Math.min(beanOf(a.c),a.en+g);if(n>a.en){a.en=n;ev(S,a.i+'.'+a.sr+'e','bean',a.i,b.x,b.y+105,b.z,a.f,{n});}}
+  if(!a.gb&&(a.m==='s1'||a.m==='s4'||a.m==='s2'||a.m==='lk'||a.m==='rk')){a.gb=1;const g=a.m[0]==='s'?1:2-a.bp,n=Math.min(beanOf(a.c),a.en+g);if(n>a.en){a.en=n;ev(S,a.i+'.'+a.sr+'e','bean',a.i,b.x,b.y+105,b.z,a.f,{n});}}
   if(a.m==='as'||a.m==='sx')shBean(S,a,a.i+'.'+a.sr+'e',b.x,b.y+105,b.z);
   const off=!arm&&b.s==='mv'&&b.m[0]!=='a'&&b.m!=='x'&&b.t>=3&&b.t<lastHit(C0(b));
   if(off){b.dm=b.m;b.dc=b.c;b.dt=b.t;b.dx=b.x;b.dz=b.z;b.dox=b.ox;b.doz=b.oz;b.dof=b.of;b.dgh=b.gh;b.dgb=b.gb;b.dbp=b.bp;b.dsr=b.sr;}
@@ -367,6 +379,7 @@ function hit(S,a,b,H,i){
   ev(S,a.i+'.'+a.sr+'h'+i,'hit',a.i,b.x,b.y+105,b.z,a.of,{d,big:H.big||0,arm:arm?1:0,cmb:b.cmb,m:a.m,off:off?1:0});
   if(H.heal&&a.hp>0)a.hp=Math.min(CH[a.c].hp,a.hp+H.heal);
   if(arm&&b.hp>0)return;
+  if(H.far&&b.hp>0){if(b.s==='idle'||b.s==='run'||b.s==='mv')b.cmb=b.cdm=0;return;}
   if(b.ui>0&&a.m!=='x'&&b.hp>0)return; // 解缚符：挣脱后一秒内不会再被控制
   if(H.slow)b.sl=H.slow;if(H.ice)b.ic=H.ice;const bn=H.burn||(a.bu&&a.m==='s2'&&i===0?[3,60,20]:null);if(bn&&!(b.bn*b.bd>bn[0]*bn[2])){[b.bn,b.bv,b.bd]=bn;b.bk=b.bv;}b.tg=0;
   if(H.pas)drop(S,a,b,H.pas);
@@ -382,7 +395,7 @@ function hit(S,a,b,H,i){
   if(H.pull){const cx=a.ox+a.of*H.dx;b.x=Math.max(-EDGE,Math.min(EDGE,b.x+(cx-b.x)*H.pull));}
   if((H.nd||H.ct)&&b.y>240)b.y=240;
   if(b.s==='held'){b.hv=0;if(b.y<1)b.y=1;}
-  if(H.ky||end||b.y>0||b.hp<=0){b.s='air';b.vy=end?8:H.ky||4;if(b.y<=0)b.y=1;}else b.s='hurt';
+  if(H.ky||end||b.y>0||b.hp<=0){b.s='air';b.vy=end?8:H.ky||4;if(b.y<=0)b.y=1;}else{b.s='hurt';if(brk){b.stun=Math.max(b.stun,64);b.ic=60;b.vx=0;}}
   if(b.cmb>60||(b.cdm>680&&!H.nd)){b.s='air';b.vy=9;b.vx=dir*9;if(b.y<=0)b.y=1;b.inv=50;}
 }
 // 脱离本体的技能：人被打断后，剩下的判定照原来的时间、位置打完，双方可以互相命中
@@ -457,6 +470,8 @@ function useZ(S,f,o,inp){const k=zNow(S,f);f.sn++;f.zc=30;f.zb=0;const x0=f.x,z0
 function zUpd(S,f,o,inp,pr){
   if(f.zc>0)f.zc--;if(f.lf>0)f.lf--;if(f.im>0)f.im--;if(f.ui>0)f.ui--;
   if(f.hc&&S.fr%2){if(f.c1>0)f.c1--;if(f.c2>0)f.c2--;if(f.c3>0)f.c3--;}
+  if(f.lc>0)f.lc--;if(f.ft>0&&--f.ft===0)f.fm=0;
+  if(f.ir>0){f.ir--;if(o.y<=0&&Math.abs(o.x-f.irx)<330&&Math.abs(o.z-f.irz)<96)o.sl=Math.max(o.sl,3);}
   if(pr&B.Z)f.zb=12;else if(f.zb>0)f.zb--;
   if(f.zb>0&&!canZ(S,f,o))useZ(S,f,o,inp);
   const can=S.ph==='fight'&&o.hp>0&&!o.esc&&o.inv<=0&&f.m!=='x';
@@ -499,6 +514,11 @@ function upd(S,f,o,inp){
     if(f.t<9&&f.m!=='x'){const dz=o.z-f.z;f.z+=Math.max(-4,Math.min(4,dz));if(!M.aim)f.oz=f.z;}
     if(M.inv&&f.t>=M.inv[0]&&f.t<=M.inv[1])f.inv=Math.max(f.inv,2);
     if(f.m==='x')f.inv=Math.max(f.inv,2);
+    // 绝技里的走位：按关键帧移动，脸始终朝着场地中央
+    if(M.path){const P=M.path;let k=0;while(k<P.length-2&&f.t>=P[k+1][0])k++;const[t0,x0,y0]=P[k],[t1,x1,y1]=P[k+1],u=Math.max(0,Math.min(1,(f.t-t0)/(t1-t0))),e=u*u*(3-2*u);f.x=f.of*(x0+(x1-x0)*e);f.y=y0+(y1-y0)*e;f.f=f.x<=0?1:-1;}
+    if(M.stick&&f.t===M.stick){const q=o.s==='hurt'||o.s==='air';f.lc=LANCE;f.lcx=Math.max(-EDGE+30,Math.min(EDGE-30,q&&f.gh?o.x+f.of*70:f.ox+f.of*590));f.lcz=q&&f.gh?o.z:f.oz;}
+    if(f.m==='s4'&&f.t<=6){f.x+=(f.lcx-f.x)*.5;f.z+=(f.lcz-f.z)*.5;if(f.t===6){f.x=f.lcx;f.z=f.lcz;f.lc=0;f.f=o.x>=f.x?1:-1;}}
+    if(f.m==='s2'&&f.t===46&&C.id==='frost'){f.ir=ICE;f.irx=f.ox+f.of*320;f.irz=f.oz;}
     if(M.bk&&f.t===M.bk){const x0=f.x;f.x=f.lx;f.z=f.lz;f.lp=0;f.f=o.x>=f.x?1:-1;ev(S,f.i+'.'+f.sr+'t','home',f.i,x0,0,f.oz,f.f,{x2:f.x,z2:f.z});}
     if(M.tp&&f.t===M.tp[0]){
       const d=(o.x-f.x)*f.f,x0=f.x;
@@ -524,7 +544,7 @@ function upd(S,f,o,inp){
     });
     if(f.s==='mv'&&(f.m!=='x'||f.t>Math.max(140,lastHit(M)+30)))act(S,f,o,inp);
     if(f.s==='mv'&&f.t>=C.mv[f.m].dur){
-      if(M.tf){const q=f.hp/C.hp;f.c=M.tf;f.hp=Math.round(Math.min(1,q+.2)*CH[f.c].hp);f.c1=f.c2=0;f.en=0;f.lp=0;ev(S,f.i+'.'+f.sr+'tf','tf',f.i,f.x,0,f.z,f.f);}if(f.m==='s1')f.lk=28;if(f.m==='s2')f.l2=28;f.s='idle';f.t=0;f.ct=0;f.m='';}
+      if(M.tf){const q=f.hp/C.hp;f.c=M.tf;f.hp=Math.round(Math.min(1,q+.2)*CH[f.c].hp);f.c1=f.c2=0;f.en=0;f.lp=0;ev(S,f.i+'.'+f.sr+'tf','tf',f.i,f.x,0,f.z,f.f);}if(f.m==='s1'||f.m==='s4')f.lk=28;if(f.m==='s2')f.l2=28;f.s='idle';f.t=0;f.ct=0;f.m='';if(M.path)f.y=0;}
   }else if(f.s==='held'){ // 位置由抓取者决定；对方中断或时间到就落下
     if(o.s!=='mv'||f.t>f.hd){f.s='air';f.hv=0;f.vy=3;f.vx=0;if(f.y<=0)f.y=1;}
     else{const X=(f.hw?o.ox:o.x)+o.of*f.hx,k=f.hv?1:.3;f.x+=(Math.max(-EDGE,Math.min(EDGE,X))-f.x)*k;f.y+=(f.hy-f.y)*k;if(f.y<0&&!f.hv)f.y=0;f.z+=((f.hw?o.oz:o.z)-f.z)*.3;f.vx=f.vz=0;}
@@ -544,7 +564,7 @@ function upd(S,f,o,inp){
   }else if(canGo(f)){
     const dx=(inp&B.R?1:0)-(inp&B.L?1:0),dz=(inp&B.D?1:0)-(inp&B.U?1:0);
     const s=dx||dz?'run':'idle';if(s!==f.s){f.s=s;f.t=0;}
-    const k=(dx&&dz?.8:1)*(f.sl>0?.55:1);f.vx=dx*C.sp*k;f.vz=dz*4*k;
+    const k=(dx&&dz?.8:1)*(f.sl>0?.55:1)*(f.ir>0&&Math.abs(f.x-f.irx)<330&&Math.abs(f.z-f.irz)<96?1.4:1);f.vx=dx*C.sp*k;f.vz=dz*4*k;
     if(dx)f.f=dx;else if(!dz)f.f=o.x>=f.x?1:-1;
     act(S,f,o,inp);
   }
@@ -585,7 +605,7 @@ function step(S,a,b){
       p.x=Math.max(-EDGE,Math.min(EDGE,p.x-k));q.x=Math.max(-EDGE,Math.min(EDGE,q.x+k));}
   }
 }
-const sum=S=>{let k=S.tm*7+S.rd;for(const f of S.F)k=(k*31+f.c*7+Math.round(f.x*8)+f.hp*17+Math.round(f.y*4)+f.t*3+f.c1+f.c2*5+f.c3*7+f.sh+f.bn*11+f.sn*13+f.zd*17+f.zo*19+f.lf+f.im*3+f.lp*5+f.ic*7+f.pt*3+Math.round(f.px*4))%2147483647|0;return k;};
+const sum=S=>{let k=S.tm*7+S.rd;for(const f of S.F)k=(k*31+f.c*7+Math.round(f.x*8)+f.hp*17+Math.round(f.y*4)+f.t*3+f.c1+f.c2*5+f.c3*7+f.sh+f.bn*11+f.sn*13+f.zd*17+f.zo*19+f.lf+f.im*3+f.lp*5+f.ic*7+f.lc*3+f.fm*23+f.ir+f.pt*3+Math.round(f.px*4))%2147483647|0;return k;};
 
 // 电脑对手：只产生按键，不参与确定性计算
 // 电脑参数 [普通, 困难]：看到画面的延迟、恢复后反应、出 A 概率
@@ -602,7 +622,11 @@ function aiZ(S,i,lv){const f=S.F[i],o=S.F[1-i],k=zNow(S,f);if(canZ(S,f,o))return
 // 第三技能的时机：殷阙先开护盾；萧渡先放灯，贴身后再回灯；晏星被贴身就后跳；霍凛看到对手出手才架枪
 const aiS3=(f,o,ad)=>{if(f.lp>0)return ad<140&&Math.abs(f.x-f.lx)>150&&o.inv<=0;if(f.c3>0||f.sh>0)return false;const id=CH[f.c].id;
   return id==='ghost'?ad>170&&ad<520:id==='star'?ad<190&&Math.abs(f.x)<EDGE-200:id==='frost'?o.s==='mv'&&o.m!=='x'&&o.t<12&&ad<(o.m[0]==='a'?230:420):ad>120&&ad<620;};
-const makeAI=lv=>{const g=baseAI(lv);return(S,i)=>{const k=g(S,i);if(lv&&S.Z[i].length&&S.fr%2&&S.ph==='fight'){const z=aiZ(S,i,lv);if(z)return z;}return k;};};
+const makeAI=lv=>{const g=baseAI(lv);return(S,i)=>{const k=g(S,i);if(lv&&S.Z[i].length&&S.fr%2&&S.ph==='fight'){const z=aiZ(S,i,lv);if(z)return z;}
+  const f=S.F[i],o=S.F[1-i];if(lv&&f.lc>0&&S.fr%2&&S.ph==='fight'&&o.inv<=0&&Math.abs(o.x-f.lcx)<150&&(canGo(f)||f.m==='s1'&&f.t>=28)&&Math.random()<(lv>1?.35:.12))return B.S1;
+  // 晏星：对手走近了就边退边射，退到墙角就换边
+  if(lv&&CH[f.c].id==='star'&&canGo(f)&&S.ph==='fight'&&!(k&(B.S1|B.S2|B.S3|B.X|B.P))){const d=o.x-f.x,a=Math.abs(d);if(a>110&&a<330&&Math.abs(f.x)<EDGE-60&&o.s!=='hurt'&&o.s!=='air')return(S.fr>>4)%3?(d>0?B.L:B.R):(k&B.A)|(k&12);}
+  return k;};};
 function baseAI(lv){
   if(lv>2)return makeDevil();
   let plan=0,until=0,tap=0,think=0,wait=0,was='';const mem=[],LAG=lv>1?AIP.lag[1]:AIP.lag[0];
