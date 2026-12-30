@@ -1,0 +1,137 @@
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],g=$('#g'),store={get(k,d){try{return localStorage.getItem('zl.'+k)??d;}catch{return d;}},set(k,v){try{localStorage.setItem('zl.'+k,v);}catch{}}};
+let G,V,A,mode='load',S=null,rb=null,link=null,peer={},round=0,md=+store.get('md',3)===1?1:3,team=[(()=>{try{return JSON.parse(store.get('team','[0,3,9]')).filter(c=>SEL.includes(c)).slice(0,3);}catch{return[0,3,9];}})(),[]],look=0,who=0,lv=+store.get('lv',1),rdy=false,ai=null,demo=null,paused=false,keys=0,touch=0,scale=1,overAt=0,W=0,Hh=0,rot=false;
+const seen=new Map(),PT=[];
+// —— 画面尺寸：保持横屏；手机竖拿时整体转 90 度 ——
+const fit=()=>{let w=innerWidth,h=innerHeight;rot=h>w*1.05&&matchMedia('(pointer:coarse)').matches;if(rot)[w,h]=[h,w];const r=w/h;if(r>2.3)w=h*2.3;if(r<1.5)h=w/1.5;W=Math.round(w);Hh=Math.round(h);g.style.width=W+'px';g.style.height=Hh+'px';g.classList.toggle('rot',rot);if(G){G.VH=720;G.VW=720*W/Hh;const d=Math.min(devicePixelRatio||1,2),k=Math.min(d,(matchMedia('(pointer:coarse)').matches?760:1000)/Hh)*scale;G.size(Math.max(320,W*k|0),Math.max(200,Hh*k|0));}};
+addEventListener('resize',fit);
+const show=(...ids)=>{for(const s of['title','lobby','wait','select','hud','over','menu','help'])$('#'+s).hidden=!ids.includes(s);};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=T(m);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200);};
+const pic=(i,h=420)=>{const s=PT[i],c=document.createElement('canvas');c.height=h;c.width=s.width*h/s.height|0;const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(s,0,0,c.width,h);return c;};
+const put=(el,c)=>el.replaceChildren(c);
+// 豆：每个元素一种宝石。[外形, 右侧暗面, 切面线]，画布 36×36
+const GEM=[
+ ['M18 2C20 9 30 13.5 30 23.5A12 11 0 0 1 6 23.5C6 17.5 9.5 15 10.5 10.5C13 12.5 14 14 14.2 16C16.6 12 18.4 8 18 2Z','M18 2C20 9 30 13.5 30 23.5A12 11 0 0 1 18 34.5C24 28 23 20 19.5 15Z','M18 32.5C13.5 31 12.5 26.5 15 23.5C16 25 17 25.3 17.6 25C17.4 22.5 18.5 20.5 20 19C20.5 22.5 24 24.5 22.8 28.5C22 31 20 32.3 18 32.5Z'],
+ ['M18 1.5C22 10 30.5 16 30.5 23.8A12.5 11.2 0 0 1 5.5 23.8C5.5 16 14 10 18 1.5Z','M18 1.5C22 10 30.5 16 30.5 23.8A12.5 11.2 0 0 1 18 35C25 29 25 17 18 1.5Z','M9.5 24.5C11.5 21.5 14.5 21.5 17 24C19.5 26.5 23 26.5 26.5 23.5C26.5 29 23 32 18 32C13 32 9.5 29 9.5 24.5Z'],
+ ['M18 1.5L31 13L25.5 31L10.5 31L5 13Z','M18 1.5L31 13L25.5 31L18 31L22.5 14.5Z','M18 7L25.5 14.5L22 25.5L14 25.5L10.5 14.5Z'],
+ ['M18 1.5C31 8 32.5 23 18 34.5C3.5 23 5 8 18 1.5Z','M18 1.5C31 8 32.5 23 18 34.5Z','M18 6L18 31M18 14L24 10.5M18 14L12 10.5M18 21L25.5 16.5M18 21L10.5 16.5M18 27L23.5 23M18 27L12.5 23'],
+ ['M22.5 1.5L6 20L15.5 20.5L11.5 34.5L30.5 14.5L20.5 14Z','M22.5 1.5L20.5 14L30.5 14.5L11.5 34.5L18 18.5Z','M19.5 8L12 17.3L19 17.700L16.5 26L24.5 16.8L17.6 16.5Z'],
+ ['M11 3.5L25 2.5L33.5 15.5L28 31L11.5 33L2.5 19.5Z','M25 2.5L33.5 15.5L28 31L18 32.2L21 17Z','M11 3.5L21 17L2.5 19.5M25 2.5L21 17L33.5 15.5M21 17L18 32.2'],
+ ['M4 20C6 8 16 2 32 3C33 18 27 29 15 31C9 31.5 5 27 4 20Z','M32 3C33 18 27 29 15 31C11 31 8 29 6 26Z','M4.5 33C10 24 18 14 28 7M12 22L10 14M12 22L21 22M18 15L17 8M18 15L26 15'],
+ ['M18 1.5C24 6 21 11 27 14C35 18 33 30 22 32C20 36 15 36 13 32C3 31 1 20 8 15C13 11 12 6 18 1.5Z','M18 1.5C24 6 21 11 27 14C35 18 33 30 22 32C21 34 19.5 35 18 35Z','M11 17L25 17L25 28L11 28Z'],
+ ['M18 2C28 2 32 9 31.5 17C31 22 29 23 28.5 27L23 34L20.5 29L18 34.500L15.5 29L13 34L7.5 27C7 23 5 22 4.5 17C4 9 8 2 18 2Z','M18 2C28 2 32 9 31.5 17C31 22 29 23 28.5 27L23 34L20.5 29L18 34.500Z','M9 15C12 11.5 15 13.5 15 18C13 21.5 10 21 9 15ZM27 15C24 11.5 21 13.5 21 18C23 21.5 26 21 27 15ZM16.2 25L18 21.500L19.8 25Z'],
+ ['M1.5 18C8 6 28 6 34.5 18C28 30 8 30 1.5 18Z','M18 27C27 27 31 23 34.5 18C31 13 27 9 18 9Z','M18 9.500L22 18L18 26.500L14 18Z'],
+ ['M15.5 35L15.5 19C7 19 4 12 5 2L10.5 9C10.5 12 12 13.5 15 13.500L15 7L18 1L21 7L21 13.500C24 13.5 25.5 12 25.5 9L31 2C32 12 29 19 20.5 19L20.5 35Z','M18 1L21 7L21 13.500C24 13.5 25.5 12 25.5 9L31 2C32 12 29 19 20.5 19L20.5 35L18 35Z','M17 21L19 21L19 32L17 32Z'],
+ ['M18 5A13 13 0 1 1 17.9 5Z','M18 5A13 13 0 0 1 18 31A17 17 0 0 0 18 5Z','M1 23C6 14 28 9 35 13C31 22 9 28 1 23ZM18 11A7 7 0 1 0 18.1 11Z'],
+ ['M34 2C24 4 14 9 9 16A11 11 0 1 0 24 29C30 23 33 12 34 2Z','M34 2C33 12 30 23 24 29A11 11 0 0 1 12 34C22 26 28 14 34 2Z','M11 19A5 5 0 1 0 17 26A5 5 0 0 0 11 19Z'],
+ ['M18 1L31 18L18 35L5 18Z','M18 1L31 18L18 35L21 18Z','M18 9L24 18L18 27L12 18Z'],
+ ['M18 1L21.5 14.5L35 18L21.5 21.5L18 35L14.5 21.5L1 18L14.5 14.5Z','M18 1L21.5 14.5L35 18L21.5 21.5L18 35L18 18Z','M18 11L20 16L25 18L20 20L18 25L16 20L11 18L16 16Z'],
+ ['M18 1.5C24 11 30.5 17 30.5 24A12.5 11.5 0 0 1 5.5 24C5.5 17 12 11 18 1.5Z','M18 1.5C24 11 30.5 17 30.5 24A12.5 11.5 0 0 1 18 35.5Z','M16 18L20 18L20 22L24 22L24 26L20 26L20 30L16 30L16 26L12 26L12 22L16 22Z'],
+ ['M7 2L29 2L29 6C29 13 22 15 21 18C22 21 29 23 29 30L29 34L7 34L7 30C7 23 14 21 15 18C14 15 7 13 7 6Z','M18 2L29 2L29 6C29 13 22 15 21 18C22 21 29 23 29 30L29 34L18 34Z','M11 32C12 27 18 25 18 22C18 25 24 27 25 32ZM12 8L24 8C22 12 18 13 18 15C18 13 14 12 12 8Z']];
+const gem=(el,c,id)=>{const C=CH[c],[a,b,l]=GEM[c],ln=c===3||c===5||c===6;el.className='bn'+(beanOf(c)>4?' m':'');el.innerHTML=[...Array(beanOf(c)).keys()].map(k=>`<svg viewBox="-3 -3 42 42" aria-hidden="true"><defs><linearGradient id="${id}a${k}" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="${C.c3}"/><stop offset=".42" stop-color="${C.c1}"/><stop offset="1" stop-color="${C.c2}"/></linearGradient><linearGradient id="${id}b${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#e3bd62"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient><clipPath id="${id}c${k}"><path d="${a}"/></clipPath></defs>
+<path class="o" d="${a}"/><path class="e" d="${a}"/><g class="g"><path d="${a}" fill="url(#${id}a${k})"/><path d="${b}" fill="${C.c2}" opacity=".55"/>${ln?`<path d="${l}" fill="none" stroke="${C.c3}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>`:`<path d="${l}" fill="${C.c3}" opacity=".5"/>`}<g clip-path="url(#${id}c${k})"><path class="h" d="M-14 -4L-5 -4L-17 42L-26 42Z" fill="#fff" opacity=".8"/><ellipse cx="12.5" cy="12" rx="3.4" ry="5.6" transform="rotate(28 12.5 12)" fill="#fff" opacity=".85"/></g></g><path class="r" d="${a}" stroke="url(#${id}b${k})"/></svg>`).join('');};
+// —— 流程 ——
+const title=()=>{mode='title';if(link){link.leave();link=null;}rb=null;ai=null;paused=false;Snd.music(false);show('title');put($('#hero'),pic(team[0][0]??0,1000));{const a=Math.random()*NSEL|0;demo=newMatch(SEL[a],SEL[(a+1+Math.random()*(NSEL-1)|0)%NSEL]);}demo.ph='fight';demo.F.forEach(f=>f.en=2);demo.ai=[makeAI(2),makeAI(2)];V.reset();};
+// 扫码进来的网址带 #r-房间号：自动加入那个房间
+let Far=Cloud; // 远程通道：Claude 网页里用平台房间，普通网站上用免账号直连
+const WEB='https://claude.ai/artifact/QXRdw5um5sw7kdd8b42ccn';
+const invited=async()=>{const m=/^#r-(\d{4})$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search);}catch{}
+  lobby();toast('正在进入房间……');for(let i=0;i<60&&mode==='lobby';i++){const N=Lan.ok?Lan:Far.room&&Far.ok?Far:null;if(N){await open(N,m[1],false);return;}await new Promise(r=>setTimeout(r,250));}
+  if(mode==='lobby')toast('没连上房间，请确认已登录，或和朋友连同一个 Wi-Fi');};
+const lobby=()=>{mode='lobby';show('lobby');drawLobby();};
+const drawLobby=()=>{const f=(id,ok,t,N)=>{$(id+' .st').textContent=t;$(id+' .ops').hidden=!ok;const rl=$(id+' .rl'),key=LANG+(ok?N.rooms.join():'');if(rl._k===key)return;rl._k=key;rl.replaceChildren(...(ok?N.rooms:[]).map(c=>{const b=document.createElement('button');b.textContent=T('加入 ')+c;b.onclick=()=>open(N,c,false);return b;}));};
+  f('#lan',Lan.ok,Lan.ok?T('让对手的设备也连上这个 Wi-Fi，浏览器打开 ')+((Lan.addr||[]).slice(0,2).join(T(' 或 '))||location.origin):T('要用局域网版：在电脑上解压后双击启动文件，两台设备打开窗口里显示的网址，就能在这里开房间。'),Lan);
+  f('#cloud',Far.room&&Far.ok,Far.room?(Far.ok?Far===P2P?T('不用注册，不用登录，也不用连同一个 Wi-Fi。创建房间后让朋友扫码就能进来。'):T('对手打开同一个网页，输入房间号就能进来。双方都要登录 Claude，并且对手要被你邀请到这个页面。'):T(Far===P2P?'正在连接……':'正在连接……连不上时，请确认已经登录。')):T('远程对战要用网页版链接打开（局域网版不经过外网）。'),Far);};
+const open=async(N,code,host)=>{if(!/^\d{4}$/.test(code))return toast('房间号是 4 位数字');try{Snd.init();const L=await N.open(code,host);link=L;peer={};round=0;L.onstate=onstate;L.onleave=()=>{if(link!==L)return;link=null;toast('对手离开了房间');L.leave?.call&&N===Far&&L.leave();title();};
+    if(host){show('wait');mode='wait';$('#w-code').textContent=code;const base=N===Lan?((Lan.addr||[])[0]||location.origin)+'/':N===P2P?location.origin+location.pathname:WEB,qr=qrCanvas(base+'#r-'+code);$('#w-qr').replaceChildren(...(qr?[qr]:[]));$('#w-tip').textContent=N===Lan?T('朋友的手机要连同一个 Wi-Fi，不用登录')+'  '+base:T(N===P2P?'朋友不用注册登录，用手机相机扫一下就行':'朋友要登录 Claude，并且你已把页面分享给对方');L.onjoin=()=>{Snd.ok();select();};}else{Snd.ok();select();}
+  }catch(e){toast(typeof e==='string'?e:'连接失败，请再试一次');}};
+const onstate=d=>{if(!d||typeof d!=='object')return;peer=d;if(d.m&&rb)rb.recv(d.m);if(mode==='select')peerUI();if(mode==='wait'&&link)select();};
+// 选人分页：每页 6 人，左右按钮、滑动或方向键翻页
+const PER=6;let page=0;const turn=d=>{const n=Math.ceil(NSEL/PER),p=Math.max(0,Math.min(n-1,page+d));if(p===page)return;page=p;draw();const l=$('#s-list');l.classList.remove('l','r');void l.offsetWidth;l.classList.add(d>0?'r':'l');};
+const names=a=>a.map(c=>T(CH[c].n)).join('、'),okT=a=>Array.isArray(a)&&a.length===md&&a.every(c=>SEL.includes(c))&&new Set(a).size===md;
+const setMd=v=>{md=v;store.set('md',v);if(v===1)team=team.map(a=>a.slice(0,1));draw();};
+const select=()=>{mode='select';rdy=false;who=0;paused=false;if(md===1)team[0]=team[0].slice(0,1);show('select');Snd.music(false);$('#s-tab').hidden=$('#s-lv').hidden=!!link;$('#s-peer').hidden=!link;look=team[0][0]??0;page=SEL.indexOf(look)/PER|0;draw(1);};
+const pubSel=()=>link?.pub({t:team[0],md,rdy,sk:round});
+const peerUI=()=>{if(!link)return;if(!link.host&&(peer.md===1||peer.md===3)&&peer.md!==md&&!rdy){md=peer.md;team[0]=team[0].slice(0,md);draw();return;}
+  const ok=peer.sk===round,t=okT(peer.t)?peer.t:null,some=Array.isArray(peer.t)?peer.t.filter(c=>SEL.includes(c)):[];$('#s-peer').textContent=!ok?T('对手正在过来'):T(peer.rdy?'对手已选好：':'对手在看：')+names(some);$('#s-go').textContent=T(rdy?'等待对手':'就选这位');if(rdy&&ok&&peer.rdy&&t&&peer.md===md&&okT(team[0]))startNet();};
+const pick=i=>{if(link&&rdy)return;const w=link?0:who,t=team[w];look=i;if(md===1)team[w]=[i];else{const k=t.indexOf(i);if(k>=0)t.splice(k,1);else if(t.length<3)t.push(i);else t[2]=i;}if(!w)store.set('team',JSON.stringify(t));draw(1);};
+const draw=art=>{const c=CH[look],w=link?0:who,t=team[w],nA=Object.keys(c.mv).filter(k=>k[0]==='a').length;$('#select').style.setProperty('--c',c.c2);if(art)put($('#s-art'),pic(look,1000));
+  $('#s-world').textContent=(LANG==='ko'?[c.el]:[c.world,c.el,c.tag]).map(T).join('　')+'　'+T('普攻 ')+nA+T(' 段')+'　'+T(c.reach<115?'手短':c.reach<160?'手中':'手长')+'　'+T('绝技')+' '+beanOf(look)+T(' 豆');$('#s-name').textContent=T(c.n);$('#s-line').textContent=T(c.line);
+  $('#s-sk').replaceChildren(...[['技能一',c.sk[0],CDS[c.id][0]],['技能二',c.sk[1],CDS[c.id][1]],['绝技',c.sk[3]],['一接二 连携',c.sk[2]],['二接一 连携',c.sk[4]],['普攻特点',c.pa]].map(([n,v,s])=>{const l=document.createElement('li'),m=document.createElement('small');m.textContent=T(n)+(s?'　'+s+T(' 秒'):'');l.append(m,T(v));return l;}));
+  $$('#s-list button').forEach((b,i)=>{const k=SEL[i],n=t.indexOf(k);b.hidden=(i/PER|0)!==page;b.classList.toggle('on',n>=0);b.classList.toggle('lk',k===look);b.dataset.n=n>=0&&md===3?n+1:'';});
+  const np=Math.ceil(NSEL/PER);$('#s-prev').disabled=page<=0;$('#s-next').disabled=page>=np-1;$('#s-dots').replaceChildren(...[...Array(np).keys()].map(i=>{const d=document.createElement('i');if(i===page)d.className='on';if(t.some(c=>(SEL.indexOf(c)/PER|0)===i))d.classList.add('has');return d;}));
+  $$('#s-tab button').forEach((b,k)=>{b.classList.toggle('on',k===who);b.textContent=T(k?'对手':'我方')+' '+(md===3?(team[k].length||(k?T('随机'):0))+(team[k].length||!k?'/3':''):team[k].length?T(CH[team[k][0]].n):T('随机'));});
+  $$('#s-lv button').forEach((b,k)=>b.classList.toggle('on',k===lv));$$('#s-md button').forEach(b=>{b.classList.toggle('on',+b.dataset.m===md);b.disabled=!!link&&!link.host;});
+  if(link){pubSel();peerUI();}else $('#s-go').textContent=T('开战');$('#s-go').disabled=team[0].length!==md;};
+// 开战前把这局要用的特写图备好，避免放绝技时临时绘制造成卡顿
+let CUT={};const bar=(i,c)=>{const e=$('.p'+i);cur.c[i]=c;e.classList.toggle('me',i===cur.me);e.style.setProperty('--k',CH[c].c1);put(e.querySelector('.pic'),pic(c,260));gem(e.querySelector('.bn'),c,'g'+i);e._g=[...e.querySelectorAll('.bn svg')];e._en=-1;e.querySelector('b').textContent=T(CH[c].n)+(i===cur.me?T('（你）'):'');
+  const left=S.T[i].length>1?S.T[i].slice(S.F[1-i].w+1):[],rs=e.querySelector('.rs');rs.replaceChildren(...left.map(q=>{const d=document.createElement('i');d.style.setProperty('--k',CH[q].c1);d.append(pic(q,150));return d;}));
+  if(i===cur.me){const m=CH[c];$('#btns').style.setProperty('--k',m.c1);$('.k-x b').textContent=T(m.gl[3]);cur.g1=cur.g2='';cur.n1=cur.n2=null;}};
+const begin=me=>{seen.clear();EV=[];V.reset();mode='fight';overAt=0;Object.assign(cur,{me,ph:'',g1:'',g2:'',gs:null,rk:false,c:[-1,-1],tm:-1,pw:''});paused=false;show('hud');CUT={};for(const c of new Set(S.T.flat())){CUT[c]=pic(c,1100);const tf=CH[c].mv.x.tf;if(tf)CUT[tf]=pic(tf,1100);}const n=need(S);$('#time p').innerHTML='<i></i>'.repeat(n)+'<em></em>'+'<i></i>'.repeat(n);cur.pi=$$('#time i');S.F.forEach((f,i)=>bar(i,f.c));Snd.music(true);};
+const fillT=()=>{const t=team[1].slice(0,md),pool=SEL.filter(c=>!t.includes(c));while(t.length<md)t.push(pool.splice(Math.random()*pool.length|0,1)[0]);return t;};
+const startSolo=()=>{rb=null;S=newMatch(team[0].slice(),fillT());ai=makeAI(lv);begin(0);};
+const startNet=()=>{const h=link.host,a=(h?team[0]:peer.t).slice(),b=(h?peer.t:team[0]).slice();rb=makeRB(a,b,h?0:1,link,round);S=rb.S;ai=null;if(peer.m)rb.recv(peer.m);begin(h?0:1);};
+const cur={me:0,ph:'',g2:'',c:[-1,-1]};
+// —— 输入 ——
+const KM={KeyA:B.L,ArrowLeft:B.L,KeyD:B.R,ArrowRight:B.R,KeyW:B.U,ArrowUp:B.U,KeyS:B.D,ArrowDown:B.D,KeyJ:B.A,KeyU:B.S1,KeyI:B.S2,KeyO:B.X,KeyK:B.P,KeyL:B.P,Space:B.P};
+let latch=0;addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const b=KM[e.code];if(b&&mode==='fight'){e.preventDefault();if(!e.repeat){keys|=b;latch|=b;g.classList.add('kb');}}if(e.code==='Escape'&&mode==='fight')$('#pause').click();});addEventListener('keyup',e=>{const b=KM[e.code];if(b)keys&=~b;});addEventListener('blur',()=>{keys=0;touch=0;});addEventListener('contextmenu',e=>e.preventDefault());
+const pad=$('#pad');let pid=null,ox=0,oy=0;const loc=e=>{const r=g.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return rot?[y,r.width-x]:[x,y];};
+const padSet=(dx,dy)=>{const R=Math.max(52,Hh*.145),l=Math.hypot(dx,dy),k=l>R?R/l:1;pad.style.setProperty('--dx',dx*k+'px');pad.style.setProperty('--dy',dy*k+'px');touch&=~15;if(l>R*.28){const a=Math.atan2(dy,dx),c=Math.cos(a),s=Math.sin(a);if(c>.38)touch|=B.R;if(c<-.38)touch|=B.L;if(s>.42)touch|=B.D;if(s<-.42)touch|=B.U;}};
+pad.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;try{pad.setPointerCapture(pid);}catch{}if(e.pointerType==='touch')g.classList.remove('kb');const w=$('#pad i');padSet(0,0);ox=pad.offsetLeft+w.offsetLeft;oy=pad.offsetTop+w.offsetTop;const[x,y]=loc(e);padSet(x-ox,y-oy);});
+pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const[x,y]=loc(e);padSet(x-ox,y-oy);});const up=e=>{if(e.pointerId!==pid)return;pid=null;padSet(0,0);};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+$$('#btns button').forEach(b=>{const k=B[b.dataset.b],off=()=>{touch&=~k;b.classList.remove('dn');};b.addEventListener('pointerdown',e=>{e.preventDefault();touch|=k;latch|=k;b.classList.add('dn');try{b.setPointerCapture(e.pointerId);}catch{}});b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);});
+const input=()=>{const v=keys|touch|latch;if(v&B.P&&!cur.pp)cur.ask=1;cur.pp=v&B.P;latch=0;return paused?0:v;};
+// —— 事件：音效、文字、特效 ——
+const tip=x=>{const t=$('#tip');t.textContent=x;t.classList.remove('go','dmg');void t.offsetWidth;t.classList.add('go');};
+let mt;const msg=t=>{const m=$('#msg');m.textContent=T(t);m.classList.remove('go');void m.offsetWidth;m.classList.add('go');};
+const cut=e=>{const c=S.F[e.p].c,x=$('#cut');x.className=e.p?'r':'';x.style.setProperty('--k',CH[c].c1);put(x.querySelector('.art'),CUT[c]||pic(c,1100));x.querySelector('p').textContent=T(CH[c].sk[3]);x.hidden=true;void x.offsetWidth;x.hidden=false;clearTimeout(cut.t);cut.t=setTimeout(()=>x.hidden=true,1300);};
+const pump=(St,quiet)=>{const q=EV;EV=[];for(const e of q){const k=e.k+e.n,o=seen.get(k);if(o!==undefined&&Math.abs(o-e.fr)<=24)continue;seen.set(k,e.fr);V.event(e,St);if(quiet)continue;const c=St.F[e.p]?.c;
+    if(e.n==='hit'){if(e.m==='x'){cur.xd=(cur.xd||0)+e.d;if(e.big===3){tip(T('绝技伤害 ')+cur.xd);$('#tip').classList.add('dmg');}}Snd.hit(e.big);if(e.big)Snd.el(c,.7);if(e.cmb>1){const b=$('#combo');b.className=e.p?'r':'l';b.firstElementChild.textContent=e.cmb;b.style.opacity=1;b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:130});clearTimeout(mt);mt=setTimeout(()=>b.style.opacity=0,900);}}
+    else if(e.n==='cine'){cur.xd=0;Snd.ult(c);cut(e);}else if(e.n==='dash'||e.n==='tp')Snd.dash();else if(e.n==='burst')Snd.burst();else if(e.n==='tf'){Snd.ult(c);msg(CH[c].n);}else if(e.n==='clash'){Snd.clash();$('#combo').style.opacity=0;tip(T('拼 A！快连按攻击'));}else if(e.n==='clashwin'){Snd.clash();tip(T('拼 A 获胜')+'  '+T(CH[St.F[e.p].c].n)+'  '+e.a+' : '+e.b);}else if(e.n==='bean')Snd.bean(St.F[e.p].en);else if(e.n==='ko'){Snd.ko();msg(e.to?'时间到':'击破');}else if(/^(s1|s2|lk|rk)$/.test(e.n))Snd.el(c,1);else if(e.n==='x'){Snd.el(c,2);if(c===9)Snd.vort();}else if(e.n[0]==='a')Snd.swing();}
+  if(seen.size>900)for(const[k,f]of seen)if(St.fr-f>600)seen.delete(k);};
+const setS=(el,k,v)=>{if(el['_'+k]!==v){el['_'+k]=v;el.style[k]=v;}},setT=(el,v)=>{if(el._t!==v){el._t=v;el.textContent=v;}};
+const hud=()=>{S.F.forEach((f,i)=>{if(cur.c[i]!==f.c)bar(i,f.c);const e=$('.p'+i),B0=e._q||(e._q={hp:e.querySelector('.hp'),bs:e.querySelector('.bs:not(.wd)'),wd:e.querySelector('.wd')}),r='scaleX('+(f.hp/CH[f.c].hp).toFixed(3)+')';setS(B0.hp.lastElementChild,'transform',r);setS(B0.hp.firstElementChild,'transform',r);
+    if(e._en!==f.en){e._en=f.en;e._g.forEach((d,k)=>d.classList.toggle('on',k<f.en));e.classList.toggle('full',f.en>=beanOf(f.c));}
+    if(i===cur.me)for(const[el,v,mx,nm,ok]of[[B0.bs,f.cb,CDB,'破势',f.en<1?'破势缺豆':'破势可用'],[B0.wd,f.wk,WAKE,'无敌帧','无敌帧可用']]){const s=Math.ceil(v/60),k=s+'|'+ok;if(el._k===k+LANG)continue;el._k=k+LANG;el.classList.toggle('no',v>0||ok==='破势缺豆');el.firstElementChild.style.setProperty('--b',(1-v/mx).toFixed(2));el.lastElementChild.textContent=v>0?T(nm)+' '+s:T(ok);}});
+  const pw=S.F[0].w+':'+S.F[1].w;if(cur.pw!==pw){cur.pw=pw;const n=need(S);cur.pi.forEach((d,k)=>d.className=(k<n?S.F[0].w>=n-k:S.F[1].w>k-n)?'on':'');}
+  const sc=Math.ceil(S.tm/60);if(cur.tm!==sc){cur.tm=sc;$('#time b').textContent=sc;}
+  const f=S.F[cur.me],C=CH[f.c],M=f.s==='mv'?C.mv[f.m]:null,lk=((f.m==='s1'&&M&&f.t>=M.lk)||f.lk>0)&&f.c2<=0,b=cur.bt||(cur.bt=$$('#btns button')),cd=(e,v,m)=>{const x=v>0?(v/m).toFixed(2)+'turn':'0turn';if(e._cd!==x){e._cd=x;e.style.setProperty('--cd',x);}};const kl=((f.m==='s2'&&M&&f.t>=M.lk)||f.l2>0)&&f.c1<=0;cd(b[1],f.c1,f.m1);const y=kl?C.gl[4]:C.gl[0];if(cur.g1!==y){cur.g1=y;b[1].firstElementChild.textContent=T(y);b[1].lastElementChild.textContent=T(kl?'连携':'一');b[1].classList.toggle('rdy',kl);b[1].classList.toggle('lk',kl);}cd(b[2],f.c2,f.m2);const n1=f.c1>0&&!kl?Math.ceil(f.c1/60):'',n2=f.c2>0&&!lk?Math.ceil(f.c2/60):'';if(cur.n1!==n1){cur.n1=n1;b[1].dataset.n=n1;}if(cur.n2!==n2){cur.n2=n2;b[2].dataset.n=n2;}const x=lk?C.gl[2]:C.gl[1];if(cur.g2!==x){cur.g2=x;b[2].firstElementChild.textContent=T(x);b[2].lastElementChild.textContent=T(lk?'连携':'二');b[2].classList.toggle('rdy',lk);b[2].classList.toggle('lk',lk);}
+  b[3].classList.toggle('rdy',f.en>=beanOf(f.c));cd(b[3],beanOf(f.c)-f.en,beanOf(f.c));
+  const o=S.F[1-cur.me],can=canPo(f,o),go=can&&f.cb<=0&&f.en>0;cd(b[4],f.cb,CDB);b[4].classList.toggle('rdy',go);b[4].classList.toggle('lk',go);b[4].classList.toggle('dim',!go);b[4].classList.toggle('cd',f.cb>0);const gs=f.cb>0?String(Math.ceil(f.cb/60)):T('破');if(cur.gs!==gs){cur.gs=gs;b[4].firstElementChild.textContent=gs;}
+  if(cur.ask){cur.ask=0;if(!go&&S.ph==='fight'&&f.cb<CDB-20){tip(f.cb>0?T('破势冷却中')+' '+Math.ceil(f.cb/60):T(f.en<1?'没有豆，用不了破势':f.s==='down'||o.ct?'现在用不了破势':'对手放技能时才能用破势'));}}
+  const ph=S.ph+S.rd+(S.pt>55?1:0);if(cur.ph!==ph){cur.ph=ph;if(S.ph==='intro'&&S.pt<=55)msg(S.T[0].length>1&&S.rd>1?CH[S.F[S.win===2?cur.me:1-S.win].c].n:S.T[0].length>1?'车轮战':['第一回合','第二回合','决胜回合'][Math.min(2,S.rd-1)]);else if(S.ph==='intro')setTimeout(()=>mode==='fight'&&msg('开战'),350);}
+  if(link&&rb){$('#netm').textContent=rb.stall>20?T('等待对手的网络……'):'';}
+  if(S.ph==='over'&&S.pt>20&&!overAt){overAt=1;const a=S.F[0].w,d=S.F[1].w,m=cur.me?d:a,o=cur.me?a:d;$('#over h2').textContent=T(m===o?'平手':m>o?'胜':'败');$('#over .mid p').textContent=T(cur.me?'对手':'我方')+' '+a+T(' 比 ')+d+' '+T(cur.me?'我方':'对手');$('#o-sel').hidden=!!link;show('over');Snd.music(false);}};
+// —— 主循环 ——
+let last=0,acc=0,slowAcc=0,ft=16,fc=0;const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(100,t-last);last=t;if(mode==='load')return;
+  if(mode==='select'||mode==='wait'||mode==='lobby')return;ft+=(dt-ft)*.05;if(++fc>50&&document.visibilityState==='visible'){if(ft>21&&scale>.45){scale*=ft>32?.7:.84;V.q=Math.max(.4,V.q*(ft>32?.65:.84));fit();fc=0;}else fc=30;}
+  acc+=dt;let n=0;const live=mode==='fight';while(acc>=16.6&&n<4){acc-=16.667;n++;
+    if(live){if(paused&&!link){continue;}if(!link&&V.slow>0){V.slow--;if(slowAcc++%3)continue;}
+      if(rb){if(rb.tick(input())){}S=rb.S;link?.pub({m:rb.pack()});}else{step(S,input(),ai(S,1));}
+      pump(S);V.tick(S,S.fz>0);}
+    else if(demo){step(demo,demo.ai[0](demo,0),demo.ai[1](demo,1));if(demo.ph==='over')title();else{for(const e of EV)if(e.n==='cine')e.n='_';pump(demo,true);V.tick(demo,false);if(demo.fz>0)demo.fz=0;}}}
+  if(acc>50)acc=0;if(n){V.draw(live?S:demo);if(live)hud();}};
+// —— 按钮 ——
+const on=(s,f)=>$(s).addEventListener('click',()=>{Snd.init();Snd.ui();f();});
+const lang=l=>{setLang(l);store.set('lang',LANG);$('#b-lang').textContent=LANG==='ko'?'중국어':'한국어';if(V)calm(V.calm);};on('#b-lang',()=>lang(LANG==='ko'?'zh':'ko'));on('#b-solo',()=>{link=null;select();});on('#b-net',lobby);on('#b-help',()=>{show('help');});$$('.back[data-to]').forEach(b=>b.onclick=title);on('#s-back',()=>title());on('#w-x',()=>title());
+for(const[id,G]of[['#lan',()=>Lan],['#cloud',()=>Far]]){on(id+' .mk',()=>open(G(),CODE(),true));$(id+' form').onsubmit=e=>{e.preventDefault();$(id+' input').blur();open(G(),$(id+' input').value.trim(),false);};}for(const N of[Lan,Cloud,P2P])N.onrooms=()=>mode==='lobby'&&drawLobby();
+$$('#s-tab button').forEach((b,k)=>b.onclick=()=>{who=k;look=team[k][0]??look;page=SEL.indexOf(look)/PER|0;draw(1);});$$('#s-lv button').forEach((b,k)=>b.onclick=()=>{lv=k;store.set('lv',k);draw();});
+$$('#s-md button').forEach(b=>b.onclick=()=>{if(link&&(!link.host||rdy))return;Snd.init();Snd.ui();setMd(+b.dataset.m);});
+on('#s-prev',()=>turn(-1));on('#s-next',()=>turn(1));
+{let sx=null,sy=0;const l=$('#s-foot');
+l.addEventListener('pointerdown',e=>{[sx,sy]=[e.clientX,e.clientY];});
+l.addEventListener('pointerup',e=>{if(sx===null)return;const d=rot?e.clientY-sy:e.clientX-sx;sx=null;if(Math.abs(d)>50){turn(d<0?1:-1);l._sw=performance.now();}});
+l.addEventListener('click',e=>{if(performance.now()-(l._sw||-999)<300){e.stopPropagation();e.preventDefault();}},true);
+addEventListener('keydown',e=>{if(mode!=='select')return;if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1);});}
+on('#s-go',()=>{if(link){rdy=!rdy;pubSel();peerUI();}else startSolo();});
+on('#pause',()=>{paused=true;$('#menu').hidden=false;$('#menu h2').textContent=T(link?'对战仍在进行':'暂停');});on('#m-on',()=>{paused=false;$('#menu').hidden=true;});on('#m-quit',()=>title());on('#m-snd',()=>{$('#m-snd').textContent=T('声音：'+(Snd.toggle()?'开':'关'));});
+const calm=v=>{V.calm=v;store.set('calm',v?1:0);$('#m-calm').textContent=T('闪光与震动：'+(v?'柔和':'完整'));};on('#m-calm',()=>calm(!V.calm));
+on('#m-full',()=>{if(document.fullscreenElement)document.exitFullscreen();else(document.documentElement.requestFullscreen?.()||Promise.reject()).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>toast('这个浏览器不支持全屏'));});
+on('#o-again',()=>{round++;if(link)select();else startSolo();});on('#o-sel',()=>select());on('#o-quit',()=>title());
+// —— 启动 ——
+(async()=>{lang(store.get('lang',/^ko/i.test(navigator.language)?'ko':'zh'));fit();const rest=()=>new Promise(r=>setTimeout(r,0));G=makeGfx($('#cv'));if(!G){$('#loadt').textContent=T('这个浏览器不支持 WebGL2，请换新版 Chrome、Safari 或 Edge。');return;}
+  for(let i=0;i<CH.length;i++){$('#loadt').textContent=T('正在绘制 ')+T(CH[i].n);await rest();PT.push(portrait(i,900,1026));if(CH[i].hid)continue;const b=document.createElement('button'),n=document.createElement('span');n._z=CH[i].n;n.append(T(CH[i].n));b.style.setProperty('--k',CH[i].c1);b.append(pic(i,300),n);b.setAttribute('aria-label',CH[i].n);b.onclick=()=>{Snd.init();Snd.ui();pick(i);};$('#s-list').append(b);}
+  $('#loadt').textContent=T('正在搭建旧城');await rest();A=buildAtlas(G);V=makeView(G,A,buildStage(G));fit();calm(store.get('calm',matchMedia('(prefers-reduced-motion:reduce)').matches?1:0)==1);$('#load').remove();title();requestAnimationFrame(t=>{last=t;frame(t);});
+  Lan.probe().then(()=>mode==='lobby'&&drawLobby());Cloud.probe().then(v=>{if(!v&&!window.claude){Far=P2P;return P2P.probe();}}).then(()=>mode==='lobby'&&drawLobby());invited();addEventListener('hashchange',()=>{if(mode==='title'||mode==='lobby')invited();});})().catch(e=>{console.error(e);$('#loadt')&&($('#loadt').textContent=T('载入出错：')+e.message);});
+window.__zl={get S(){return S;},set S(v){S=v;},get rb(){return rb;},get V(){return V;},get G(){return G;},get mode(){return mode;},startSolo,team,set md(v){md=v;},set lv(v){lv=v;},pump,hud,stop(){mode='load';},draw(){V.draw(S);}};
+}

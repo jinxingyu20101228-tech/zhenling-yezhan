@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>镇灵夜战</title>
+<meta name="claude:search" content="镇灵夜战（퇴마의 밤）：原创 1v1 横版动作格斗游戏，十六名角色分属火水金木雷土风墨鬼空与黑洞、流星、暗物质、光速、纳米血、时间，来自现代怪谈、古风修仙、未来科幻三种世界，支持 3v3 车轮战。可打电脑，也可用房间码两台设备联机。手机触屏和键盘都能玩，支持中文和韩语（한국어），日漫赛璐璐画风，技能一、二互接触发两种连携，绝技会切换整个场景。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="g">
+  <canvas id="cv"></canvas>
+  <div id="load"><b>镇灵夜战</b><p id="loadt">正在绘制角色</p></div>
+
+  <section id="title" class="scr" hidden>
+    <div class="tcol">
+      <h1>镇灵夜战</h1>
+      <p class="sub">十六名镇灵人，一座不肯天亮的旧城。</p>
+      <nav>
+        <button id="b-solo" class="big">单人对战</button>
+        <button id="b-net" class="big alt">双人联机</button>
+        <div><button id="b-help" class="txt">操作说明</button><button id="b-lang" class="txt" lang="ko">한국어</button></div>
+      </nav>
+    </div>
+    <div id="hero"></div>
+  </section>
+
+  <section id="lobby" class="scr dim" hidden>
+    <header><button class="back" data-to="title">返回</button><h2>双人联机</h2></header>
+    <div class="two">
+      <article id="lan"><h3>同一个 Wi-Fi</h3><p class="st"></p><div class="ops"><button class="mk">创建房间</button><form><input id="lan-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="房间号" aria-label="局域网房间号"><button>加入</button></form><div class="rl"></div></div></article>
+      <article id="cloud"><h3>不在一起也能打</h3><p class="st"></p><div class="ops"><button class="mk">创建房间</button><form><input id="cloud-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="房间号" aria-label="远程房间号"><button>加入</button></form><div class="rl"></div></div></article>
+    </div>
+  </section>
+
+  <section id="wait" class="scr dim" hidden>
+    <div class="mid"><div id="w-qr" role="img" aria-label="进入房间的二维码"></div><div id="w-tx"><p>让朋友扫码，直接进入房间</p><p id="w-or">或输入房间号</p><strong id="w-code"></strong><p id="w-tip"></p><button id="w-x" class="txt">取消</button></div></div>
+  </section>
+
+  <section id="select" class="scr" hidden>
+    <div id="s-art"></div>
+    <header><button class="back" id="s-back">返回</button><div id="s-md"><button data-m="3">3V3</button><button data-m="1">1V1</button></div><div id="s-tab"><button data-w="0">我方</button><button data-w="1">对手</button></div><div id="s-lv"><button data-l="0">木桩</button><button data-l="1">普通</button><button data-l="2">困难</button></div><p id="s-peer"></p></header>
+    <div id="s-info"><p id="s-world"></p><h2 id="s-name"></h2><p id="s-line"></p><ul id="s-sk"></ul></div>
+    <div id="s-foot"><div id="s-pg"><button id="s-prev" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="M15.5 4L7.5 12L15.5 20"/></svg></button><div id="s-mid"><div id="s-list"></div><div id="s-dots"></div></div><button id="s-next" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="M8.5 4L16.5 12L8.5 20"/></svg></button></div><button id="s-go" class="big">开战</button></div>
+  </section>
+
+  <section id="hud" hidden>
+    <div class="bar p0"><i class="pic"></i><div><b></b><span class="rs"></span><span class="hp"><u></u><s></s></span><span class="bn"></span><span class="bs"><i></i><em>破势</em></span><span class="bs wd"><i></i><em>无敌帧</em></span></div></div>
+    <div id="time"><b>90</b><p><i></i><i></i><em></em><i></i><i></i></p></div>
+    <div class="bar p1"><i class="pic"></i><div><b></b><span class="rs"></span><span class="hp"><u></u><s></s></span><span class="bn"></span><span class="bs"><i></i><em>破势</em></span><span class="bs wd"><i></i><em>无敌帧</em></span></div></div>
+    <div id="combo"><b></b><span>连击</span></div>
+    <div id="msg"></div><p id="netm"></p><p id="tip"></p>
+    <div id="pad"><i></i></div>
+    <div id="btns"><button data-b="A" class="k-a">攻</button><button data-b="S1" class="k-1"><b></b><small>一</small></button><button data-b="S2" class="k-2"><b></b><small>二</small></button><button data-b="X" class="k-x"><b></b><small>绝技</small></button><button data-b="P" class="k-p"><b>破</b><small>破势</small></button></div>
+    <button id="pause" aria-label="暂停">暂停</button>
+  </section>
+  <div id="cut" hidden><div class="ink"></div><div class="art"></div><p></p></div>
+
+  <section id="over" class="scr" hidden><div class="mid"><h2></h2><p></p><button id="o-again" class="big">再来一局</button><button id="o-sel" class="txt">换角色</button><button id="o-quit" class="txt">回到标题</button></div></section>
+  <section id="menu" class="scr dim" hidden><div class="mid"><h2>暂停</h2><button id="m-on" class="big">继续</button><button id="m-snd" class="txt">声音：开</button><button id="m-calm" class="txt">闪光与震动：完整</button><button id="m-full" class="txt">全屏</button><button id="m-quit" class="txt">退出对战</button></div></section>
+  <section id="help" class="scr dim" hidden>
+    <header><button class="back" data-to="title">返回</button><h2>操作说明</h2></header>
+    <div class="two hp2">
+      <article class="cmb"><h3>连招表</h3><ul>
+        <li><b>入门</b><span><i>攻</i><i>按住打完整套</i></span></li>
+        <li><b>常用</b><span><i>攻</i><i>攻</i><i>一</i><i>二</i></span></li>
+        <li><b>变招</b><span><i>攻</i><i>攻</i><i>二</i><i>一</i></span></li>
+        <li><b>爆发</b><span><i>一</i><i>二</i><i>绝技</i></span></li>
+        <li><b>最强</b><span><i>攻</i><i>攻</i><i>一</i><i>二</i><i>绝技</i></span></li>
+        <li><b>最强变招</b><span><i>攻</i><i>攻</i><i>二</i><i>一</i><i>绝技</i></span></li></ul>
+        <p>所有角色都能用，普攻打到哪一段都可以接技能。对手可以用破势逃脱，但绝技打中后就逃不掉了。</p></article>
+      <article><h3>基本操作</h3><dl>
+        <dt>移动</dt><dd>左侧摇杆，或 W A S D／方向键</dd><dt>普攻</dt><dd>攻，或 J。连按或按住打出一套。每人的段数、手长和效果都不同，有拉近、绕背、定身、过肩摔，还会留下小被动</dd><dt>技能一、二</dt><dd>U 和 I，都可以单独放</dd><dt>绝技</dt><dd>攒满豆后按 O。多数角色要四个豆，个别要五个或六个。放出时会把对手拉到场地正中央</dd></dl></article>
+      <article><h3>打得更好</h3><dl>
+        <dt>攒豆</dt><dd>技能一或技能二打中得一个豆，打出连携一共得两个豆。每次新上场只有一个豆</dd><dt>车轮战</dt><dd>各选三个不同角色轮流上场。赢的留场并回复三分之一血，输的换下一位，先打倒对方三人就赢</dd><dt>变身</dt><dd>萧渡攒满六豆放绝技会变成鬼相，招式全换，再攒五豆能放终极绝技。鬼相赢了不回血，剩余血量再扣四分之一带进下一场。1V1 里鬼相倒下会保持变身复活，开局少三分之一血</dd><dt>连携</dt><dd>技能一接技能二，或技能二接技能一，会打出两招不同的连携技，伤害和演出都更强</dd><dt>破势</dt><dd>按破，或 K。只能在对手放技能时用，留下纸符替身，本体闪到对手身后，推住左右可以选边。用掉一个豆，并立刻进入 15 秒冷却</dd><dt>拼 A</dt><dd>两边的普攻同时撞上会弹开，都不掉血。连撞三次时比手速，连按次数多的一方打穿对手，按住不放不算次数</dd><dt>冷却</dt><dd>每人每招的冷却都不同，按钮上有秒数。打出连携后，那一招再多 3 秒</dd><dt>互换</dt><dd>技能放出去后，就算自己被打断也会照样打完，双方可以互相命中</dd><dt>接招</dt><dd>普攻可以直接接技能一、技能二或绝技</dd><dt>躲绝技</dt><dd>对手放绝技的特写画面里按破势，就能躲开整个绝技</dd><dt>倒地无敌帧</dt><dd>每 30 秒最多倒地一次，倒地起身时带无敌帧。其余时候被打飞不会倒地，落地只是踉跄，可以继续连招</dd><dt>走位</dt><dd>上下移动可以错开直线招式</dd></dl></article>
+    </div>
+  </section>
+  <p id="toast" role="status" hidden></p>
+</main>
+<script src="js/i18n.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art2.js"></script><script src="js/art3.js"></script>
+<script src="js/anime.js"></script>
+<script src="js/anime2.js"></script><script src="js/anime3.js"></script>
+<script src="js/fx3.js"></script><script src="js/fx2.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/qr.js"></script><script src="js/net.js"></script><script src="js/p2p.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
