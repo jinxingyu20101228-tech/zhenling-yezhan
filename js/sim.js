@@ -33,8 +33,8 @@ ink:[[27,14,10,[[8,94,186,24]],[[0,'wind'],[6,'cast']]],[28,15,11,[[9,94,190,24]
 ghost:[[24,13,9,[[7,76,154,22]],[[0,'wind'],[5,'hook']]],[30,17,13,[[9,115,232,16,{tug:[10,84],kx:0,st:38}]],[[0,'over'],[6,'hook'],[12,'back']],0],[36,24,20,[[9,95,190,8,{heal:6}],[14,102,204,8,{heal:6}],[19,110,218,8,{heal:6}]],[[0,'pray'],[7,'cast']],0],[43,0,19,[[14,88,200,26,{hs:9,kx:0,st:54,big:1,pas:'imp'}]],[[0,'over'],[11,'slam']]]],
 // 殷阙：影手隔空拉人 → 双爪 → 过肩摔到身后，落点长出骨刺
 void:[[23,12,8,[[6,54,112,26]],[[0,'wind'],[4,'claw']],6],[31,18,13,[[9,150,300,14,{tug:[11,62],kx:0,st:40}]],[[0,'wind2'],[6,'cast'],[12,'back']],0],[29,17,13,[[7,50,112,14],[11,50,112,14]],[[0,'low'],[5,'claw2'],[9,'claw']]],[44,0,24,[[13,58,150,38,{hs:9,kx:0,ky:12,tug:[24,-150],big:1,pas:'spike'}]],[[0,'low'],[10,'claw'],[16,'raise'],[24,'back']]]],
-// 奚沉：掌压 → 隔空引力拽来 → 按下一颗小黑洞，持续吸住再弹起
-hole:[[29,16,11,[[9,58,118,24]],[[0,'wind'],[7,'jab']],5],[38,23,16,[[11,125,230,13,{tug:[13,76],kx:0,st:36}]],[[0,'wind2'],[8,'cast'],[14,'back']],0],[48,0,22,[[16,64,160,28,{hs:8,kx:0,st:38,big:1}]],[[0,'over'],[13,'pound']],3,{cast:[16,'well']}]],
+// 奚沉：两颗小星绕着身子近身打，左一下、右一下、交错两下，最后并成一掌把对手推开。不拉人、不定人
+hole:[[24,13,9,[[7,60,122,17]],[[0,'wind'],[5,'jab']],5],[25,13,10,[[8,62,126,18]],[[0,'wind2'],[6,'cross']],5],[31,18,14,[[8,62,130,9],[14,62,130,11]],[[0,'low'],[6,'twirl'],[12,'claw']],4],[42,0,18,[[12,66,146,28,{hs:8,kx:13,ky:7,big:1}]],[[0,'wind'],[10,'thrust']],3]],
 // 裴霁：长杆两击 → 标记，稍后一颗小陨石砸下 → 回旋踢挑空
 meteor:[[24,12,9,[[7,88,172,20]],[[0,'wind'],[5,'stab']]],[26,14,10,[[8,84,176,20]],[[0,'wind2'],[6,'sweep']]],[31,18,14,[[9,96,196,10],[14,96,196,12,{pas:'fall',st:38}]],[[0,'raise'],[7,'cast'],[12,'spread']],2],[40,0,18,[[12,64,150,32,{hs:9,kx:.8,ky:12.5,big:1}]],[[0,'crouch'],[10,'kickH']]]],
 // 纪冥：一击 → 隐去身形从背后出现 → 双斩 → 贴上暗斑，减速并持续侵蚀
@@ -59,7 +59,6 @@ const PAS={
  swift:{m:'seek',v:15,H:[h(20,0,260,8,{ky:5,kx:0,y1:460}),h(34,0,320,12,{kx:0,ky:6,tug:[16,120],hs:4,y1:520})]},
  imp:{m:'foe',H:[h(18,0,200,5,{dot:1,y1:900}),h(30,0,200,5,{dot:1,y1:900}),h(44,0,200,16,{ky:9,kx:0,hs:5,y1:900})]},
  spike:{m:'foe',H:[h(46,0,220,18,{ky:9,kx:0,hs:5,y1:900})]},
- well:{m:'stay',H:[...[20,34].map(t=>h(t,0,220,4,{ky:3,kx:0,pull:.3,y1:420})),h(50,0,220,14,{ky:9,kx:0,hs:4,y1:460})]},
  fall:{m:'foe',H:[h(38,0,240,24,{ky:10,kx:0,hs:6,y1:900})]},
  spot:{m:'foe',H:[...[20,36,52].map(t=>h(t,0,200,6,{dot:1,y1:900})),h(68,0,200,14,{ky:7,kx:0,hs:4,y1:900})]},
  shard:{m:'seek',v:19,H:[h(16,0,250,8,{ky:5,kx:0,y1:460}),h(28,0,280,12,{ky:6,kx:0,tug:[12,96],hs:4,y1:520})]},
@@ -68,7 +67,7 @@ const PAS={
  pool:{m:'stay',H:[...[26,42,58].map(t=>h(t,0,380,7,{dot:1,dz:92,y1:160})),h(74,0,380,18,{ky:9,kx:0,hs:5,dz:92,y1:420})]}};
 for(const k in PAS)PAS[k].dur=Math.max(...PAS[k].H.map(q=>q.t));
 // 普攻伤害系数：由大量电脑对战迭代得出
-const PW={fire:0.97,water:0.67,metal:0.89,wood:0.91,volt:1.16,earth:1.03,wind:0.92,ink:0.87,ghost:0.93,void:1.11,hole:1.05,meteor:0.88,dark:0.96,light:0.83,blood:0.96,time:1.02};
+const PW={fire:0.97,water:0.67,metal:0.89,wood:0.91,volt:1.16,earth:1.03,wind:0.92,ink:0.87,ghost:0.93,void:1.11,hole:1,meteor:0.88,dark:0.96,light:0.83,blood:0.96,time:1.02};
 const basics=id=>Object.fromEntries(BAS[id].map(([dur,nx,cn,H,ps,mv=4,o],i,A)=>['a'+(i+1),{dur,nx:nx||99,cn,nl:i===A.length-1?1:0,mo:mv?[[mv<0?4:2,Math.max(5,H[0][0])+(mv<0?5:0),mv]]:null,hits:H.map(([t,dx,w,d,q],k)=>h(t,dx,w,Math.round(d*(PW[id]||1)),{hs:H.length>1?3:4,kx:2.5,st:k===H.length-1&&H.length>1?34:id==='volt'?32:27,g:30+k*2,...q})),ps,R:H[0][1]+H[0][2]/2,...o}]));
 const CH=[
 {id:'fire',n:'陆烬',el:'火',world:'现代怪谈',tag:'近战爆发',hp:915,sp:6,c1:'#ff7a1c',c2:'#d4140f',c3:'#ffe49a',
@@ -182,7 +181,7 @@ const CH=[
 // —— 未来组 ——
 {id:'hole',n:'奚沉',el:'引',world:'未来科幻',tag:'引力牵引',bean:5,hp:1060,sp:5.8,c1:'#ff9a3c',c2:'#3a1470',c3:'#fff1d6',
  line:'他拧开过一颗恒星，从此身边的东西都朝他落。',
- pa:'隔空引力拉人，按下小黑洞吸住再弹起',sk:['引力井','坍缩','引力·双星','视界·奇点','坍缩·潮汐'],gl:['井','缩','双','奇','汐'],
+ pa:'两颗小星绕身近打，最后一掌推开对手',sk:['引力井','坍缩','引力·双星','视界·奇点','坍缩·潮汐'],gl:['井','缩','双','奇','汐'],
  mv:{...basics('hole'),
   s1:{dur:54,cn:44,lk:30,rg:600,hits:[at(16,300,560,26,{g:1,kx:0,st:44,pull:.35,dz:62}),...rep(5,22,5,t=>at(t,300,500,12,{kx:0,st:40,pull:.4,dz:70,y1:420})),at(48,300,380,56,{ky:10,kx:1,dz:70,big:1,y1:460})],ps:[[0,'wind'],[12,'thrust'],[26,'cast'],[46,'raise']]},
   s2:{dur:62,lk:50,cn:54,aim:560,arm:[4,20],hits:[at(16,0,260,26,{hold:[34,0,60,0,1],y1:460,dz:62}),...rep(4,24,6,t=>at(t,0,340,12,{kp:1,y1:460,dz:80})),at(48,0,360,60,{ky:11,kx:2,big:1,y1:480,dz:80,rel:1})],ps:[[0,'raise'],[14,'cast'],[26,'pray'],[46,'spread']]},
@@ -392,6 +391,7 @@ function upd(S,f,o,inp){
   if(f.c3>0)f.c3--;if(f.sh>0)f.sh--;
   if(f.bn>0&&S.ph==='fight'&&--f.bk<=0){const d=Math.min(f.bd,f.hp-1);f.bn--;f.bk=f.bv;if(d>0){f.hp-=d;ev(S,f.i+'.'+S.fr+'bn','dot',o.i,f.x,f.y+105,f.z,f.f,{d,fire:1});}} // 影火灼烧
   if(f.c1>0)f.c1--;if(f.c2>0)f.c2--;if(f.wk>0)f.wk--;if(f.cb>0)f.cb--;if(f.inv>0)f.inv--;if(f.lk>0)f.lk--;if(f.l2>0)f.l2--;
+  if(f.s!=='held')f.hv=0; // 只有被抓着的时候才可能看不见
   if(f.dm)offHits(S,f,o);
   if(f.pk)pasUpd(S,f,o);if(f.sl>0)f.sl--;
   if(f.hs>0){f.hs--;return;}
@@ -399,7 +399,7 @@ function upd(S,f,o,inp){
   if(S.ph!=='fight')inp=0,f.buf=0;
   if(f.bg&&f.cb<=0&&f.en>0&&canPo(f,o)&&S.ph==='fight'){
     // 破势：原地留下纸符替身，本体闪到对手身后。推摇杆可指定左右与前后
-    f.buf=0;f.bg=0;f.en--;f.cb=CDB;f.inv=45;f.bi=1;f.s='idle';f.t=0;f.y=0;f.vy=0;f.vx=0;f.cmb=0;f.cdm=0;f.bc=0;f.sr++;
+    f.buf=0;f.bg=0;f.hv=0;f.en--;f.cb=CDB;f.inv=45;f.bi=1;f.s='idle';f.t=0;f.y=0;f.vy=0;f.vx=0;f.cmb=0;f.cdm=0;f.bc=0;f.sr++;
     ev(S,f.i+'.'+f.sr+'b','burst',f.i,f.x,60,f.z,f.f);
     const R=340,hx=(inp&B.R?1:0)-(inp&B.L?1:0),hz=(inp&B.D?1:0)-(inp&B.U?1:0),M=o.s==='mv'?C0(o):null;
     const ul=o.s==='mv'&&o.m==='x',at=d=>ul?o.ox+d*(UZ+170):o.x+d*R,out=x=>x>EDGE||x<-EDGE,near=x=>M&&M.aim&&Math.abs(x-o.ox)<270;

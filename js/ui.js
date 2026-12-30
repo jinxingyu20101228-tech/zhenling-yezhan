@@ -100,7 +100,7 @@ const hud=()=>{S.F.forEach((f,i)=>{if(cur.c[i]!==f.c)bar(i,f.c);const e=$('.p'+i
   b[3].classList.toggle('rdy',f.en>=beanOf(f.c));cd(b[3],beanOf(f.c)-f.en,beanOf(f.c));
   const o=S.F[1-cur.me],can=canPo(f,o),go=can&&f.cb<=0&&f.en>0;cd(b[4],f.cb,CDB);b[4].classList.toggle('rdy',go);b[4].classList.toggle('lk',go);b[4].classList.toggle('dim',!go);b[4].classList.toggle('cd',f.cb>0);const gs=f.cb>0?String(Math.ceil(f.cb/60)):T('破');if(cur.gs!==gs){cur.gs=gs;b[4].firstElementChild.textContent=gs;}
   if(cur.ask){cur.ask=0;if(!go&&S.ph==='fight'&&f.cb<CDB-20){tip(f.cb>0?T('破势冷却中')+' '+Math.ceil(f.cb/60):T(f.en<1?'没有豆，用不了破势':f.s==='down'||o.ct?'现在用不了破势':'对手放技能时才能用破势'));}}
-  const ph=S.ph+S.rd+(S.pt>55?1:0);if(cur.ph!==ph){cur.ph=ph;if(S.ph==='intro'&&S.pt<=55)msg(S.T[0].length>1&&S.rd>1?CH[S.F[S.win===2?cur.me:1-S.win].c].n:S.T[0].length>1?'车轮战':['第一回合','第二回合','决胜回合'][Math.min(2,S.rd-1)]);else if(S.ph==='intro')setTimeout(()=>mode==='fight'&&msg('开战'),350);}
+  const ph=S.ph+S.rd+(S.pt>55?1:0);if(cur.ph!==ph){cur.ph=ph;if(S.ph==='intro'&&S.pt<=55)msg(S.T[0].length>1&&S.rd>1?CH[S.F[S.win===2?cur.me:1-S.win].c].n:S.T[0].length>1?'车轮战':['第一局','第二局','决胜局'][Math.min(2,S.rd-1)]),S.T[0].length<2&&tip(S.rd>1?T('三局两胜')+'  '+S.F[cur.me].w+T(' 比 ')+S.F[1-cur.me].w:T('三局两胜，先赢两局'));else if(S.ph==='intro')setTimeout(()=>mode==='fight'&&msg('开战'),350);}
   if(link&&rb){$('#netm').textContent=rb.stall>20?T('等待对手的网络……'):'';}
   if(S.ph==='over'&&S.pt>20&&!overAt){overAt=1;const a=S.F[0].w,d=S.F[1].w,m=cur.me?d:a,o=cur.me?a:d;$('#over h2').textContent=T(m===o?'平手':m>o?'胜':'败');$('#over .mid p').textContent=T(cur.me?'对手':'我方')+' '+a+T(' 比 ')+d+' '+T(cur.me?'我方':'对手');$('#o-sel').hidden=!!link;show('over');Snd.music(false);}};
 // —— 主循环 ——
