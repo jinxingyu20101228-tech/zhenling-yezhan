@@ -51,8 +51,8 @@ time:[[25,13,10,[[8,84,168,22]],[[0,'wind'],[6,'jab']]],[25,13,10,[[8,84,168,22]
 star:[[27,15,14,arrow(8,1,14),[[0,'draw'],[7,'shoot']],0,{R:665}],[28,16,15,arrow(9,1,14),[[0,'draw'],[8,'shoot']],0,{R:665}],[36,22,20,[...arrow(8,1,9),...arrow(15,2,10)],[[0,'draw'],[7,'shoot'],[10,'draw'],[14,'shoot']],0,{R:665}],[46,0,21,arrow(13,1,26,{hs:7,kx:13,ky:7,big:1,dz:46}),[[0,'hop'],[8,'draw'],[12,'shoot']],-7,{R:665}]],
 // 霍凛：长枪点、扫、连刺三下，跃起砸落。每次收尾留一层霜印
 frost:[[27,15,11,[[8,92,184,18]],[[0,'wind'],[6,'stab']],3],[29,16,12,[[9,88,190,18]],[[0,'wind2'],[7,'sweep']],3],[33,20,15,[[7,94,188,7],[12,94,188,7],[17,94,188,9]],[[0,'low'],[5,'stab'],[10,'thrust'],[15,'stab']],2],[46,0,21,[[15,90,196,30,{hs:9,kx:0,st:40,big:1}]],[[0,'hop'],[12,'pound']],3]],
-// 燕归：两拳一转，第四下跃起砸落，在自己脚下留一枚镖
-dart:[[22,12,9,[[7,70,142,17]],[[0,'wind'],[5,'jab']],5],[23,12,9,[[7,70,142,17]],[[0,'wind2'],[5,'cross']],5],[29,17,13,[[7,64,132,9],[12,64,132,10]],[[0,'low'],[5,'twirl'],[10,'claw']],5],[38,0,17,[[11,80,172,26,{hs:8,kx:3,ky:11,big:1}]],[[0,'hop'],[9,'slam']],3,{mark:10}]],
+// 燕归：两拳一转，第四下跃起，朝出手方向甩出一枚镖，钉在前方三四米处
+dart:[[22,12,9,[[7,70,142,17]],[[0,'wind'],[5,'jab']],5],[23,12,9,[[7,70,142,17]],[[0,'wind2'],[5,'cross']],5],[29,17,13,[[7,64,132,9],[12,64,132,10]],[[0,'low'],[5,'twirl'],[10,'claw']],5],[38,0,17,[[11,80,172,26,{hs:8,kx:3,ky:11,big:1}]],[[0,'hop'],[9,'slam']],3,{mark:[17,410]}]],
 // 鬼相：叉住拖回来 → 砸地掀起，落回一滩狱火里
 demon:[[31,17,13,[[10,122,248,28]],[[0,'wind'],[8,'stab']]],[34,19,15,[[12,112,258,28]],[[0,'wind2'],[10,'sweep']]],[42,27,21,[[9,126,250,14],[17,140,280,18,{tug:[13,120],kx:0,st:42}]],[[0,'low'],[7,'stab'],[12,'wind'],[15,'stab'],[21,'back']]],[54,0,25,[[19,112,340,44,{hs:12,kx:.5,ky:13,big:1,dz:92}]],[[0,'over'],[16,'pound']],4,{cast:[19,'pool']}]]};
 // 小被动：放出后独立存在，自己计时出伤，主人被打断也不消失。m：stay 留在原地，foe 贴着对手，seek 往前追，back 飞出再飞回
@@ -77,7 +77,7 @@ const PAS={
  pool:{m:'stay',H:[...[26,42,58].map(t=>h(t,0,380,7,{dot:1,dz:92,y1:160})),h(74,0,380,18,{ky:9,kx:0,hs:5,dz:92,y1:420})]}};
 for(const k in PAS)PAS[k].dur=Math.max(...PAS[k].H.map(q=>q.t));
 // 普攻伤害系数：由大量电脑对战迭代得出
-const PW={fire:0.97,water:0.67,metal:0.89,wood:0.91,volt:1.16,earth:1.03,wind:0.92,ink:0.87,ghost:0.93,void:1.11,hole:1,meteor:0.88,dark:0.96,light:0.83,blood:0.96,time:1.02,star:1.12,frost:.95,dart:.94};
+const PW={fire:0.97,water:0.67,metal:0.89,wood:0.91,volt:1.16,earth:1.03,wind:0.92,ink:0.87,ghost:0.93,void:1.11,hole:1,meteor:0.88,dark:0.96,light:0.83,blood:0.96,time:1.02,star:1.12,frost:.95,dart:1};
 const basics=id=>Object.fromEntries(BAS[id].map(([dur,nx,cn,H,ps,mv=4,o],i,A)=>['a'+(i+1),{dur,nx:nx||99,cn,nl:i===A.length-1?1:0,mo:mv?[[mv<0?4:2,Math.max(5,H[0][0])+(mv<0?5:0),mv]]:null,hits:H.map(([t,dx,w,d,q],k)=>h(t,dx,w,Math.round(d*(PW[id]||1)),{hs:H.length>1?3:4,kx:2.5,st:k===H.length-1&&H.length>1?34:id==='volt'?32:27,g:30+k*2,...q})),ps,R:H[0][1]+H[0][2]/2,...o}]));
 const CH=[
 {id:'fire',n:'陆烬',el:'火',world:'现代怪谈',tag:'近战爆发',hp:915,sp:6,c1:'#ff7a1c',c2:'#d4140f',c3:'#ffe49a',
@@ -280,9 +280,9 @@ const CH=[
   x:{dur:210,aim:1800,path:[[0,-230,0],[26,-230,0],[40,-640,0],[126,-640,0],[136,-520,60],[146,430,0],[210,430,0]],
    hits:[at(16,0,560,20,{ct:1,y1:640,dz:260,kx:0,ky:6,st:70}),at(24,0,700,6,{nd:1,dz:300,hold:[134,0,96,0,1]}),...rep(8,40,10,t=>at(t,0,700,6,{nd:1,dz:300,kp:1})),at(125,0,700,150,{nd:1,dz:300,kp:1,hs:12,big:1}),at(158,0,1000,190,{nd:1,dz:300,ky:18,kx:6,big:3,rel:1})],
    ps:[[0,'raise'],[14,'pound'],[26,'dash'],[40,'over'],[118,'over'],[121,'slam'],[132,'rush'],[146,'low'],[156,'proud']]}}},
-{id:'dart',n:'燕归',el:'镖',world:'现代怪谈',tag:'布镖游走',bean:3,hp:740,sp:6.5,c1:'#cfdbe4',c2:'#7c1526',c3:'#ffffff',
+{id:'dart',n:'燕归',el:'镖',world:'现代怪谈',tag:'布镖游走',bean:3,hp:800,sp:6.5,c1:'#cfdbe4',c2:'#7c1526',c3:'#ffffff',
  line:'他扔出去的东西都会回来，除了他自己说过的话。',
- pa:'第四下在脚下留一枚镖，能收回来割人，也能踩着它再冲',sk:['燕回','掷羽','燕回·穿花','赤旋珠','掷羽·千镖','穿燕','收羽'],gl:['燕','掷','花','珠','羽','掠','收'],
+ pa:'第四下往前甩出一枚镖，能收回来割人，也能踩着它再冲',sk:['燕回','掷羽','燕回·穿花','赤旋珠','掷羽·千镖','穿燕','收羽'],gl:['燕','掷','花','珠','羽','掠','收'],
  mv:{...basics('dart'),
   // 燕回：跃到半空，整段时间碰不到也抓不住；镖贴地铺开一大片（上下全覆盖），飞出去再飞回手里。放出就得一个豆
   s1:{dur:52,cn:46,lk:32,rg:420,give:1,inv:[1,48],lift:[[0,0],[9,96],[40,96],[50,0]],hits:[...rep(5,12,2,(t,i)=>at(t,80+i*76,190,36,{g:1,kx:1.5,st:52,dz:150,y1:300})),at(26,240,470,14,{kx:0,st:44,dz:150,y1:300}),...rep(5,34,2,(t,i)=>at(t,384-i*76,190,40,{g:2,kx:-3,st:34,dz:150,y1:320}))],ps:[[0,'crouch'],[4,'spread'],[12,'cast'],[22,'twirl'],[34,'raise'],[44,'proud']]},
@@ -290,11 +290,11 @@ const CH=[
   s2:{dur:40,cn:28,lk:22,rg:470,give:1,plant:[21,[170,-30],[310,34],[450,0]],hits:rep(5,10,2,(t,i)=>at(t,80+i*84,190,44,{g:1,kx:2,st:52,dz:66})),ps:[[0,'wind2'],[9,'twirl'],[20,'proud']]},
   s5:{dur:34,cn:18,hits:[],ps:[[0,'raise'],[6,'pray'],[22,'proud']]},
   // 穿燕：朝摇杆方向冲刺，全程无敌，穿过对手并割一下；冲到地上的镖就捡起来（每冲只捡一枚），立刻能再冲一次
-  s3:{dur:20,cn:12,rg:0,give:1,inv:[1,13],hits:rep(5,2,2,t=>h(t,20,170,28,{g:1,kx:1,st:38,dz:62})),ps:[[0,'rush'],[13,'crouch']]},
+  s3:{dur:20,cn:12,rg:0,give:1,inv:[1,13],hits:rep(5,2,2,t=>h(t,20,170,36,{g:1,kx:1,st:38,dz:62})),ps:[[0,'rush'],[13,'crouch']]},
   lk:{dur:84,cn:76,aim:700,arm:[0,30],plant:[70,[-150,-20],[150,30]],hits:[at(12,0,350,18,{kx:0,ky:7,st:70,pull:.7,y1:560}),...rep(9,20,5,t=>at(t,0,350,10,{kx:0,ky:5,st:46,pull:.6,y1:560})),at(67,0,440,88,{ky:14,kx:5,hs:12,big:2,y1:600})],ps:[[0,'pray'],[10,'dash'],[18,'claw'],[24,'claw2'],[30,'cross'],[36,'sweep'],[42,'claw'],[48,'claw2'],[54,'over'],[66,'slam'],[76,'proud']]},
   rk:{dur:86,cn:78,aim:680,arm:[0,30],inv:[10,60],plant:[71,[-170,20],[0,-34],[170,34]],lift:[[0,0],[12,190],[60,210],[70,0]],hits:[at(12,0,350,18,{kx:0,ky:7,st:70,pull:.7,y1:560}),...rep(9,20,5,t=>at(t,0,360,10,{kx:0,ky:5.2,st:46,pull:.6,y1:560})),at(69,0,450,90,{ky:14,kx:6,hs:12,big:2,y1:600})],ps:[[0,'low'],[10,'raise'],[18,'spread'],[30,'twirl'],[44,'spread'],[58,'over'],[69,'pound'],[78,'proud']]},
-  // 赤旋珠：只要三颗豆，伤害按四豆算。放的时候影子从对面一起压上来，只是演出，总伤害不变
-  x:{dur:192,aim:1800,ub:4,path:[[0,-230,0],[24,-230,0],[34,-330,0],[78,-330,0],[88,-66,0],[134,-60,0],[142,-250,40],[150,-300,0],[192,-300,0]],
+  // 赤旋珠：只要三颗豆，伤害比四豆绝技低一百五左右。放的时候影子从对面一起压上来，只是演出，总伤害不变
+  x:{dur:192,aim:1800,tot:252,path:[[0,-230,0],[24,-230,0],[34,-330,0],[78,-330,0],[88,-66,0],[134,-60,0],[142,-250,40],[150,-300,0],[192,-300,0]],
    hits:[at(16,0,560,20,{ct:1,y1:640,dz:260,kx:0,ky:6,st:70}),at(24,0,700,6,{nd:1,dz:300,hold:[126,0,60,0,1]}),...rep(9,90,5,t=>at(t,0,700,14,{nd:1,dz:300,kp:1})),at(146,0,1000,200,{nd:1,dz:300,ky:18,kx:6,big:3,rel:1})],
    ps:[[0,'raise'],[24,'low'],[36,'raise'],[78,'rush'],[89,'thrust'],[134,'hop'],[146,'spread'],[162,'proud']]}}}
 ];
@@ -302,10 +302,10 @@ const CH=[
 for(const c of CH){const K=Object.keys(c.mv).filter(k=>/^a\d/.test(k));c.nh=K.reduce((n,k)=>n+new Set(c.mv[k].hits.map(h=>h.g<20&&h.g!==h.t?h.g:'t'+h.t)).size,0);c.reach=c.mv.a1.R;} // 整套普攻的判定数、第一段手长
 // 绝技总伤害只看豆数，豆越多越疼：四豆 410，五豆 520，萧渡七豆 640。殷阙也要七豆：固定扣对手血量上限的六成五，再加一百
 const ULT={4:410,5:520,7:640}; // 萧渡的变身冲击只算一半，变身后的鬼相本身已经很强
-for(const c of CH){const x=c.mv.x;if(x.fix)continue;const k=ULT[x.ub||c.bean||4]*(x.tf?.5:1)/x.hits.reduce((n,h)=>n+h.d,0);for(const h of x.hits)h.d=Math.round(h.d*k);}
+for(const c of CH){const x=c.mv.x;if(x.fix)continue;const k=(x.tot||ULT[c.bean||4])*(x.tf?.5:1)/x.hits.reduce((n,h)=>n+h.d,0);for(const h of x.hits)h.d=Math.round(h.d*k);}
 const SEL=CH.map((c,i)=>i).filter(i=>!CH[i].hid),NSEL=SEL.length,beanOf=c=>CH[c].bean||4; // 可选角色；各角色绝技所需豆数，也是上限
 // 技能冷却（秒）：[技能一, 技能二]。位移、短手的快一些，控制强、范围大的慢一些；打出连携时再加 3 秒
-const CDS={fire:[9,12],water:[10,13],metal:[9,12],wood:[11,13],volt:[8,12],earth:[11,14],wind:[10,12],ink:[10,13],ghost:[8,11,14],void:[9,12,18],demon:[10,13],hole:[10,13],meteor:[10,14],dark:[10,12],light:[8,13],blood:[11,14],time:[12,14],star:[9,13,13],frost:[11,14,15],dart:[13,16,12]};
+const CDS={fire:[9,12],water:[10,13],metal:[9,12],wood:[11,13],volt:[8,12],earth:[11,14],wind:[10,12],ink:[10,13],ghost:[8,11,14],void:[9,12,18],demon:[10,13],hole:[10,13],meteor:[10,14],dark:[10,12],light:[8,13],blood:[11,14],time:[12,14],star:[9,13,13],frost:[11,14,15],dart:[12,14,10]};
 const cdOf=(c,k)=>CDS[CH[c].id][k]*60;
 const WAKE=1800,DOWN=14,CDB=900; // 破势 15 秒，跨技能、倒地都不会提前恢复
 const CINE=78,ROUND=90*60;
@@ -497,7 +497,7 @@ function useZ(S,f,o,inp){const k=zNow(S,f);f.sn++;f.zc=30;f.zb=0;const x0=f.x,z0
 // 收羽：镖飞回主人手里，每枚只割一次；同一轮割满三枚，把人拽到身前
 function dartUpd(S,f,o){for(let i=0;i<ND;i++){const n=f['n'+i];if(n<2)continue;const x=f['nx'+i],z=f['nz'+i],dx=f.x-x,dz=f.z-z,d=Math.abs(dx);if(d<=36){f['n'+i]=0;continue;}
   f['nx'+i]=x+(dx>0?36:-36);f['nz'+i]=z+dz*Math.min(1,36/d);
-  if(n===2&&S.ph==='fight'&&o.hp>0&&o.inv<=0&&!o.esc&&o.s!=='held'&&f.m!=='x'&&Math.abs(o.x-f['nx'+i])<58&&Math.abs(o.z-f['nz'+i])<64&&o.y<260){f['n'+i]=3;f.nh++;zHit(S,f,o,f.nh>=3?h(0,0,0,24,{kx:0,st:44,tug:[12,92],hs:5,big:1}):h(0,0,0,18,{kx:dx>0?2:-2,st:38,hs:2}),f.x,f.z,o.x>=f.x?1:-1,'r'+i);}}}
+  if(n===2&&S.ph==='fight'&&o.hp>0&&o.inv<=0&&!o.esc&&o.s!=='held'&&f.m!=='x'&&Math.abs(o.x-f['nx'+i])<58&&Math.abs(o.z-f['nz'+i])<64&&o.y<260){f['n'+i]=3;f.nh++;zHit(S,f,o,f.nh>=3?h(0,0,0,32,{kx:0,st:44,tug:[12,92],hs:5,big:1}):h(0,0,0,24,{kx:dx>0?2:-2,st:38,hs:2}),f.x,f.z,o.x>=f.x?1:-1,'r'+i);}}}
 function zUpd(S,f,o,inp,pr){
   dartUpd(S,f,o);
   if(f.zc>0)f.zc--;if(f.lf>0)f.lf--;if(f.im>0)f.im--;if(f.ui>0)f.ui--;
@@ -549,7 +549,7 @@ function upd(S,f,o,inp){
     // 绝技里的走位：按关键帧移动，脸始终朝着场地中央
     if(M.path){const P=M.path;let k=0;while(k<P.length-2&&f.t>=P[k+1][0])k++;const[t0,x0,y0]=P[k],[t1,x1,y1]=P[k+1],u=Math.max(0,Math.min(1,(f.t-t0)/(t1-t0))),e=u*u*(3-2*u);f.x=f.of*(x0+(x1-x0)*e);f.y=y0+(y1-y0)*e;f.f=f.x<=0?1:-1;}
     if(M.lift){const P=M.lift;let k=0;while(k<P.length-2&&f.t>=P[k+1][0])k++;const[t0,y0]=P[k],[t1,y1]=P[k+1],u=Math.max(0,Math.min(1,(f.t-t0)/(t1-t0)));f.y=y0+(y1-y0)*u*u*(3-2*u);}
-    if(M.mark&&f.t===M.mark)plant(S,f,f.x,f.z);
+    if(M.mark&&f.t===M.mark[0])plant(S,f,f.x+f.f*M.mark[1],f.z);
     if(M.plant&&f.t===M.plant[0])for(let k=1;k<M.plant.length;k++)plant(S,f,f.ox+f.of*M.plant[k][0],f.oz+M.plant[k][1]);
     if(f.m==='s5'&&f.t===5){f.nh=0;for(let k=0;k<ND;k++)if(f['n'+k]===1)f['n'+k]=2;}
     if(f.m==='s3'&&C.id==='dart'&&f.t<=11){f.x+=f.ddx*(f.ddz?31:39);f.z+=f.ddz*(f.ddx?9:15);for(let k=0;k<ND&&!f.rs;k++)if(f['n'+k]===1&&f.t>2&&Math.abs(f['nx'+k]-f.x)<64&&Math.abs(f['nz'+k]-f.z)<62){f['n'+k]=0;f.c3=0;f.rs=1;ev(S,f.i+'.'+f.sr+'pk'+k,'pick',f.i,f['nx'+k],0,f['nz'+k],f.f);}}

@@ -1,7 +1,7 @@
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],g=$('#g'),store={get(k,d){try{return localStorage.getItem('zl.'+k)??d;}catch{return d;}},set(k,v){try{localStorage.setItem('zl.'+k,v);}catch{}}};
 let G,V,A,mode='load',S=null,rb=null,link=null,peer={},round=0,md=+store.get('md',3)===1?1:3,team=[(()=>{try{return JSON.parse(store.get('team','[0,3,9]')).filter(c=>SEL.includes(c)).slice(0,3);}catch{return[0,3,9];}})(),[]],look=0,who=0,lv=+store.get('lv',1),rdy=false,ai=null,demo=null,paused=false,keys=0,touch=0,scale=1,overAt=0,W=0,Hh=0,rot=false;
-const seen=new Map(),PT=[];
+const seen=new Map(),PT=[],TH=[];
 // 符咒：一对一选一张，车轮战选三张（按选的顺序用），两种模式分开记住
 const okZ=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(k=>SP[k])&&new Set(a).size===n,rdZ=(k,d)=>{try{const a=JSON.parse(store.get(k,''));return okZ(a,d.length)?a:d;}catch{return d;}};
 const ZS={1:rdZ('z1',[2]),3:rdZ('z3',[2,4,6])},zg=k=>LANG==='ko'?T('符'+SP[k].g):SP[k].g,rndZ=()=>[...SP.keys()].sort(()=>Math.random()-.5).slice(0,md);
@@ -10,11 +10,12 @@ const drawZ=()=>{const a=ZS[md];$('#s-z span').replaceChildren(...a.map(zChip));
   $('#zs-l').replaceChildren(...SP.map((p,k)=>{const b=document.createElement('button'),t=document.createElement('div'),n=document.createElement('b'),d=document.createElement('p'),i=a.indexOf(k);n.textContent=T(p.n);d.textContent=T(p.d);t.append(n,d);b.append(zChip(k),t);b.classList.toggle('on',i>=0);b.dataset.n=i>=0&&md===3?i+1:'';b.onclick=()=>{Snd.init();Snd.ui();if(md===1)a[0]=k;else if(i>=0)a.splice(i,1);else if(a.length<3)a.push(k);else a[2]=k;if(a.length===md)store.set('z'+md,JSON.stringify(a));drawZ();};return b;}));};
 const zClose=()=>{const a=ZS[md];while(a.length<md)a.push([...SP.keys()].find(k=>!a.includes(k)));store.set('z'+md,JSON.stringify(a));$('#zs').hidden=true;drawZ();if(link){pubSel();peerUI();}};
 // —— 画面尺寸：保持横屏；手机竖拿时整体转 90 度 ——
-const fit=()=>{let w=innerWidth,h=innerHeight;rot=h>w*1.05&&matchMedia('(pointer:coarse)').matches;if(rot)[w,h]=[h,w];const r=w/h;if(r>2.3)w=h*2.3;if(r<1.5)h=w/1.5;W=Math.round(w);Hh=Math.round(h);g.style.width=W+'px';g.style.height=Hh+'px';g.classList.toggle('rot',rot);if(G){G.VH=720;G.VW=720*W/Hh;const d=Math.min(devicePixelRatio||1,2),k=Math.min(d,(matchMedia('(pointer:coarse)').matches?760:1000)/Hh)*scale;G.size(Math.max(320,W*k|0),Math.max(200,Hh*k|0));}};
+const fit=()=>{let w=innerWidth,h=innerHeight;rot=h>w*1.05&&matchMedia('(pointer:coarse)').matches;if(rot)[w,h]=[h,w];const r=w/h;if(r>2.3)w=h*2.3;if(r<1.5)h=w/1.5;W=Math.round(w);Hh=Math.round(h);g.style.width=W+'px';g.style.height=Hh+'px';g.style.setProperty('--cw',W/100+'px');g.style.setProperty('--ch',Hh/100+'px');g.classList.toggle('rot',rot);if(G){G.VH=720;G.VW=720*W/Hh;const d=Math.min(devicePixelRatio||1,2),k=Math.min(d,(matchMedia('(pointer:coarse)').matches?760:1000)/Hh)*scale;G.size(Math.max(320,W*k|0),Math.max(200,Hh*k|0));}};
 addEventListener('resize',fit);
 const show=(...ids)=>{for(const s of['title','lobby','wait','select','hud','over','menu','help'])$('#'+s).hidden=!ids.includes(s);};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=T(m);t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200);};
-const pic=(i,h=420)=>{const s=PT[i],c=document.createElement('canvas');c.height=h;c.width=s.width*h/s.height|0;const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(s,0,0,c.width,h);return c;};
+const art=i=>{if(!PT[i]){const lo=matchMedia('(pointer:coarse)').matches;PT[i]=lo?portrait(i,720,820):portrait(i,900,1026);}return PT[i];};
+const pic=(i,h=420)=>{if(h<=300&&TH[i]){const s=TH[i],c=document.createElement('canvas');c.height=h;c.width=s.width*h/s.height|0;const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(s,0,0,c.width,h);return c;}const s=art(i),c=document.createElement('canvas');c.height=h;c.width=s.width*h/s.height|0;const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(s,0,0,c.width,h);return c;};
 const put=(el,c)=>el.replaceChildren(c);
 // 豆：每个元素一种宝石。[外形, 右侧暗面, 切面线]，画布 36×36
 const GEM=[
@@ -143,9 +144,13 @@ const calm=v=>{V.calm=v;store.set('calm',v?1:0);$('#m-calm').textContent=T('闪�
 on('#m-full',()=>{if(document.fullscreenElement)document.exitFullscreen();else(document.documentElement.requestFullscreen?.()||Promise.reject()).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>toast('这个浏览器不支持全屏'));});
 on('#o-again',()=>{round++;if(link)select();else startSolo();});on('#o-sel',()=>select());on('#o-quit',()=>title());
 // —— 启动 ——
-(async()=>{lang(store.get('lang',/^ko/i.test(navigator.language)?'ko':'zh'));fit();const rest=()=>new Promise(r=>setTimeout(r,0));G=makeGfx($('#cv'));if(!G){$('#loadt').textContent=T('这个浏览器不支持 WebGL2，请换新版 Chrome、Safari 或 Edge。');return;}
-  for(let i=0;i<CH.length;i++){$('#loadt').textContent=T('正在绘制 ')+T(CH[i].n);await rest();PT.push(portrait(i,900,1026));if(CH[i].hid)continue;const b=document.createElement('button'),n=document.createElement('span');n._z=CH[i].n;n.append(T(CH[i].n));b.style.setProperty('--k',CH[i].c1);b.append(pic(i,300),n);b.setAttribute('aria-label',CH[i].n);b.onclick=()=>{Snd.init();Snd.ui();pick(i);};$('#s-list').append(b);}
-  $('#loadt').textContent=T('正在搭建旧城');await rest();A=buildAtlas(G);V=makeView(G,A,buildStage(G));fit();calm(store.get('calm',matchMedia('(prefers-reduced-motion:reduce)').matches?1:0)==1);$('#load').remove();title();requestAnimationFrame(t=>{last=t;frame(t);});
-  Lan.probe().then(()=>mode==='lobby'&&drawLobby());Cloud.probe().then(v=>{if(!v&&!window.claude){Far=P2P;return P2P.probe();}}).then(()=>mode==='lobby'&&drawLobby());invited();addEventListener('hashchange',()=>{if(mode==='title'||mode==='lobby')invited();});})().catch(e=>{console.error(e);$('#loadt')&&($('#loadt').textContent=T('载入出错：')+e.message);});
+const BT=[];
+// 头像在后台一张张补，打架时先停下，不抢性能
+const thumbs=async()=>{const L=[...team[0],...SEL,...CH.keys()].filter((c,i,a)=>a.indexOf(c)===i);for(const i of L){while(mode==='fight')await new Promise(r=>setTimeout(r,600));await new Promise(r=>setTimeout(r,mode==='select'?10:60));if(!TH[i]){TH[i]=pic(i,301);if(BT[i])BT[i].prepend(pic(i,300));}}};
+(async()=>{lang(store.get('lang',/^ko/i.test(navigator.language)?'ko':'zh'));fit();$('#cv').addEventListener('webglcontextlost',e=>{e.preventDefault();window.__fail&&window.__fail('gpu');});const rest=()=>new Promise(r=>setTimeout(r,0));G=makeGfx($('#cv'));if(!G){window.__fail?window.__fail('webgl'):0;return;}
+  for(let i=0;i<CH.length;i++){if(CH[i].hid)continue;const b=document.createElement('button'),n=document.createElement('span');n._z=CH[i].n;n.append(T(CH[i].n));b.style.setProperty('--k',CH[i].c1);b.append(n);b.setAttribute('aria-label',CH[i].n);b.onclick=()=>{Snd.init();Snd.ui();pick(i);};$('#s-list').append(b);BT[i]=b;}
+  $('#loadt').textContent=T('正在绘制 ')+T(CH[team[0][0]??0].n);await rest();art(team[0][0]??0);
+  $('#loadt').textContent=T('正在搭建旧城');await rest();A=buildAtlas(G);await rest();V=makeView(G,A,buildStage(G));fit();calm(store.get('calm',matchMedia('(prefers-reduced-motion:reduce)').matches?1:0)==1);$('#load').remove();window.__ok=1;title();requestAnimationFrame(t=>{last=t;frame(t);});thumbs();
+  Lan.probe().then(()=>mode==='lobby'&&drawLobby());Cloud.probe().then(v=>{if(!v&&!window.claude){Far=P2P;return P2P.probe();}}).then(()=>mode==='lobby'&&drawLobby());invited();addEventListener('hashchange',()=>{if(mode==='title'||mode==='lobby')invited();});})().catch(e=>{console.error(e);window.__fail&&window.__fail(e.message);});
 window.__zl={get S(){return S;},set S(v){S=v;},get rb(){return rb;},get V(){return V;},get G(){return G;},get mode(){return mode;},startSolo,team,set md(v){md=v;},set lv(v){lv=v;},pump,hud,stop(){mode='load';},draw(){V.draw(S);}};
 }
