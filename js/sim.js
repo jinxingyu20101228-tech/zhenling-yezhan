@@ -158,12 +158,12 @@ const CH=[
   // 骨手护盾：一只巨手从背后松松地拢住自己，能挡掉对手的一次技能（绝技挡不住）。护盾还在时：
   // 普攻变成突进，打中定身半秒并点燃影火；骸骨擒会把人烧起来；再按一次就把手震开
   s3:{dur:26,cn:12,rg:0,hits:[],ps:[[0,'pray'],[8,'spread'],[18,'proud']]},
-  sx:{dur:44,cn:30,hits:[h(9,0,380,58,{ky:10,kx:3,big:1,dz:90,y1:420,hs:6})],ps:[[0,'crouch'],[8,'spread'],[26,'proud']]},
-  as:{dur:36,nx:21,cn:15,mo:[[2,9,30]],R:150,hits:[h(10,56,180,20,{kx:0,st:30,g:30,hs:5,burn:[4,30,10]})],ps:[[0,'low'],[2,'rush'],[9,'claw'],[22,'back']]},
+  sx:{dur:44,cn:30,hits:[h(9,0,380,29,{ky:10,kx:3,big:1,dz:90,y1:420,hs:6})],ps:[[0,'crouch'],[8,'spread'],[26,'proud']]},
+  as:{dur:36,nx:21,cn:15,mo:[[2,9,30]],R:150,hits:[h(10,56,180,10,{kx:0,st:30,g:30,hs:5,burn:[4,30,5]})],ps:[[0,'low'],[2,'rush'],[9,'claw'],[22,'back']]},
   // 影噬：地面张开巨口吞掉对手，再往高处吐出，落下前可以接任何招
-  s1:{dur:52,cn:42,lk:38,rg:330,hits:[at(15,175,300,24,{g:1,hold:[23,175,-30,1],y1:260,dz:62}),at(37,175,340,46,{g:2,kx:1,ky:19,y1:420,dz:80,big:1,rel:1})],ps:[[0,'low'],[10,'slam'],[20,'cast'],[35,'raise']]},
+  s1:{dur:52,cn:42,lk:38,rg:330,hits:[at(15,175,300,12,{g:1,hold:[23,175,-30,1],y1:260,dz:62}),at(37,175,340,23,{g:2,kx:1,ky:19,y1:420,dz:80,big:1,rel:1})],ps:[[0,'low'],[10,'slam'],[20,'cast'],[35,'raise']]},
   // 骸骨擒：背后骨架探出巨手，捏住、收紧、砸下
-  s2:{dur:68,lk:56,cn:60,rg:470,arm:[4,40],hits:[at(18,250,470,18,{g:1,hold:[36,215,120,0],y1:420,dz:58}),...rep(3,28,7,t=>at(t,215,360,12,{y1:460,dz:90,kp:1})),at(54,215,380,58,{kx:4,ky:12,y1:460,dz:90,big:1,rel:1})],ps:[[0,'wind2'],[14,'thrust'],[24,'cast'],[44,'raise'],[54,'slam']]},
+  s2:{dur:68,lk:56,cn:60,rg:470,arm:[4,40],hits:[at(18,250,470,9,{g:1,hold:[36,215,120,0],y1:420,dz:58}),...rep(3,28,7,t=>at(t,215,360,6,{y1:460,dz:90,kp:1})),at(54,215,380,29,{kx:4,ky:12,y1:460,dz:90,big:1,rel:1})],ps:[[0,'wind2'],[14,'thrust'],[24,'cast'],[44,'raise'],[54,'slam']]},
   lk:{dur:88,cn:80,aim:700,arm:[0,40],hits:[at(14,0,360,20,{kx:0,ky:8,st:70,pull:.7,y1:640}),at(28,0,360,30,{hold:[38,0,150,0,1],y1:640}),...rep(4,36,7,t=>at(t,0,360,12,{kp:1,y1:640})),at(68,0,420,94,{ky:15,kx:5,hs:14,big:2,y1:640,rel:1})],ps:[[0,'raise'],[12,'spread'],[26,'pray'],[64,'pray'],[70,'proud']]},
   rk:{dur:90,cn:82,aim:700,arm:[0,40],hits:[at(12,0,340,18,{kx:0,ky:7,st:70,pull:.7,y1:560}),at(24,0,360,22,{hold:[10,0,420,1,1],y1:640}),at(36,0,360,24,{ky:-14,kx:0,st:60,y1:700,rel:1}),at(46,0,360,22,{hold:[10,0,460,1,1],y1:700}),at(58,0,360,24,{ky:-15,kx:0,st:60,y1:760,rel:1}),at(72,0,440,92,{ky:15,kx:6,hs:12,big:2,y1:700})],ps:[[0,'cast'],[22,'raise'],[36,'slam'],[46,'raise'],[58,'slam'],[70,'spread'],[80,'proud']]},
   // 赤瞳·天旋：全黑中巨眼睁开 → 慢转 → 加速 → 坍缩 → 引爆，扭曲持续约 2.6 秒
@@ -327,7 +327,7 @@ function hit(S,a,b,H,i){
   ev(S,a.i+'.'+a.sr+'h'+i,'hit',a.i,b.x,b.y+105,b.z,a.of,{d,big:H.big||0,arm:arm?1:0,cmb:b.cmb,m:a.m,off:off?1:0});
   if(H.heal&&a.hp>0)a.hp=Math.min(CH[a.c].hp,a.hp+H.heal);
   if(arm&&b.hp>0)return;
-  if(H.slow)b.sl=H.slow;const bn=H.burn||(a.bu&&a.m==='s2'&&i===0?[3,60,40]:null);if(bn&&!(b.bn*b.bd>bn[0]*bn[2])){[b.bn,b.bv,b.bd]=bn;b.bk=b.bv;}b.tg=0;
+  if(H.slow)b.sl=H.slow;const bn=H.burn||(a.bu&&a.m==='s2'&&i===0?[3,60,20]:null);if(bn&&!(b.bn*b.bd>bn[0]*bn[2])){[b.bn,b.bv,b.bd]=bn;b.bk=b.bv;}b.tg=0;
   if(H.pas)drop(S,a,b,H.pas);
   if(H.kp&&b.s==='held'){b.t=0;return;}           // 被抓着挤压：只掉血
   if(H.hold&&b.hp>0){const[n,x,y,v,w]=H.hold;b.s='held';b.t=0;b.hd=n;b.hx=x;b.hy=y;b.hv=v;b.hw=w||0;b.vx=b.vy=0;b.lk=b.l2=0;return;}
