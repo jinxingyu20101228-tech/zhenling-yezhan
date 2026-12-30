@@ -1,6 +1,6 @@
 # 镇灵夜战 / 퇴마의 밤
 
-**▶ 开始玩 / 게임 시작：https://jinxingyu20101228-tech.github.io/zhenling-yezhan/**
+**▶ 开始玩 / 게임 시작：https://zlyz.onrender.com/**
 
 原创横版动作格斗网页游戏。19 名角色，支持 1V1 和 3V3 车轮战，手机、平板、电脑都能玩，不用下载，不用注册。
 

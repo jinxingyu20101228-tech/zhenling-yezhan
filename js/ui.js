@@ -45,7 +45,7 @@ const gem=(el,c,id)=>{const C=CH[c],[a,b,l]=GEM[c],ln=c===3||c===5||c===6;el.cla
 const title=()=>{if(mode==='lobby'){pendingRoom?.leave();pendingRoom=null;Rooms.clearCode();}mode='title';if(link){link.leave();link=null;}rb=null;ai=null;paused=false;Snd.music(false);show('title');put($('#hero'),pic(team[0][0]??0,1000));{const a=Math.random()*NSEL|0;demo=newMatch(SEL[a],SEL[(a+1+Math.random()*(NSEL-1)|0)%NSEL]);}demo.ph='fight';demo.F.forEach(f=>f.en=2);demo.ai=[makeAI(2),makeAI(2)];V.reset();};
 // 房间只在用户建房、输入房号或打开有效邀请时连接。
 let pendingRoom=null;
-const publicURL='https://jinxingyu20101228-tech.github.io/zhenling-yezhan/';
+const publicURL='https://zlyz.onrender.com/';
 const statusRoom=message=>{$('#room-status').textContent=T(message);};
 const busyRoom=value=>{
   $('#room-create').disabled=$('#room-join button').disabled=$('#room-code').disabled=value;
@@ -56,7 +56,7 @@ const lobby=()=>{
 const enterRoom=code=>{
   if(mode!=='lobby'||pendingRoom||link)return;
   if(code!==null&&!/^\d{6}$/.test(code))return statusRoom('请输入六位房间号');
-  if(location.origin!==new URL(publicURL).origin){
+  if(location.origin!==new URL(publicURL).origin && location.origin!=='https://jinxingyu20101228-tech.github.io'){
     location.assign(publicURL+(code?'?room='+code:'?online=1'));
     return;
   }

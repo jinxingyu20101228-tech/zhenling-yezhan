@@ -7,10 +7,17 @@ class RoomTest(AioHTTPTestCase):
     async def get_application(self):
         return app.application()
 
-    async def connect(self, op, **extra):
-        s = await self.client.ws_connect('/play', origin=app.ORIGIN)
+    async def connect(self, op, origin=app.ORIGIN, **extra):
+        s = await self.client.ws_connect('/play', origin=origin)
         await s.send_json(dict(op=op, protocol=1, **extra))
         return s, await s.receive_json(timeout=2)
+
+    async def test_public_addresses(self):
+        for origin in (app.ORIGIN, app.LEGACY_ORIGIN):
+            res = await self.client.get('/healthz', headers={'Origin':origin})
+            self.assertEqual(res.headers['Access-Control-Allow-Origin'], origin)
+        res = await self.client.get('/play', headers={'Origin':'https://example.invalid'})
+        self.assertEqual(res.status, 403)
 
     async def test_match(self):
         self.assertEqual((await self.client.get('/healthz')).status,200)
@@ -18,7 +25,7 @@ class RoomTest(AioHTTPTestCase):
         code = host['code']
         self.assertTrue(host['host'])
         self.assertRegex(code, r'^[0-9]{6}$')
-        b,guest = await self.connect('join',code=code)
+        b,guest = await self.connect('join',code=code,origin=app.LEGACY_ORIGIN)
         self.assertFalse(guest['host'])
         for s in (a,b):
             self.assertEqual((await s.receive_json(timeout=2))['op'],'paired')

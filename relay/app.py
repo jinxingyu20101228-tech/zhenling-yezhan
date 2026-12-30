@@ -6,7 +6,9 @@ import secrets
 import time
 from aiohttp import web, WSMsgType
 
-ORIGIN = "https://jinxingyu20101228-tech.github.io"
+ORIGIN = "https://zlyz.onrender.com"
+LEGACY_ORIGIN = "https://jinxingyu20101228-tech.github.io"
+GAME_ORIGINS = frozenset((ORIGIN, LEGACY_ORIGIN))
 GRACE = 35
 rooms = {}
 attempts = {}
@@ -40,7 +42,7 @@ async def expire(code, room):
 
 
 async def play(request):
-    if request.headers.get("Origin") != ORIGIN:
+    if request.headers.get("Origin") not in GAME_ORIGINS:
         raise web.HTTPForbidden()
     ws = web.WebSocketResponse(max_msg_size=16384, heartbeat=15, compress=False)
     await ws.prepare(request)
@@ -147,7 +149,7 @@ async def play(request):
 
 async def health(request):
     return web.json_response({"service":"zhenling-rooms","protocol":1,"ok":True},
-                             headers={"Cache-Control":"no-store", "Access-Control-Allow-Origin":ORIGIN})
+                             headers={"Cache-Control":"no-store", "Access-Control-Allow-Origin":request.headers.get("Origin") if request.headers.get("Origin") in GAME_ORIGINS else ORIGIN, "Vary":"Origin"})
 
 
 def application():
