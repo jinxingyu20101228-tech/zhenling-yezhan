@@ -6,17 +6,11 @@
 ## 联机现状
 
 正式网址由 GitHub Pages 从 `main` 分支根目录发布，推送后自动更新。
-两个人不用注册账号，扫二维码就能远程对战，通道在 `js/p2p.js`。
-
-如果 PeerJS 公共服务器不稳定，或某些网络连不上，再考虑自建牵线服务器或 TURN 中转，只需要改 `js/p2p.js`。
+不需要注册。二维码和邀请链接均使用 `?room=六位房号`，也可以输入房号。由 relay/app.py 在新加坡单进程运行，房间仅保存在内存中。重启服务会结束对战。前端在 GitHub Pages 自动发布，后端按需手动部署。
 
 ## 怎么运行
 
-- 单机和界面：在文件夹里运行 `python3 -m http.server 8000`，打开 http://localhost:8000
-- 局域网版：`node server.js`（零依赖），打开窗口里显示的网址
-- 免账号远程联机只在 **https** 网址上启用。本地测试时，在页面加载前设置：
-  `window.__P2P = { host: 'localhost', port: 9000, path: '/', secure: false, config: { iceServers: [] } }`
-  并运行 `npx peerjs --port 9000 --path /`
+单机预览用 `node server.js`。在线对战使用公开网址。服务器在 relay 目录执行 `pip install -r requirements.txt` 和 `python -m unittest -v` 测试，以 `python app.py` 启动。健康检查为 /healthz，对战连接为 /play。
 
 ## 文件一览（按 index.html 里的加载顺序，顺序不能乱）
 
@@ -30,36 +24,15 @@
 | js/fx4.js fx3.js fx2.js fx.js | 技能和大招演出 |
 | js/audio.js | 音效和配乐，实时合成 |
 | js/qr.js | 二维码生成，`qrCanvas(文字)` 返回画布 |
-| js/net.js | 局域网通道 `Lan`、Claude 网页通道 `Cloud`、回滚同步 `makeRB` |
-| js/p2p.js | **免账号远程通道 `P2P`**（WebRTC，用 PeerJS 牵线） |
-| js/peerjs.min.js | PeerJS 1.5.5，MIT 协议，许可证在旁边 |
+| js/rollback.js | 战斗输入回滚与规则版本 |
+| js/rooms.js | WebSocket 连接、房间号、重连 |
 | js/ui.js | 界面、选人、房间、主循环 |
-| server.js | 局域网服务器：静态文件 + WebSocket 房间 |
+| server.js | 本地静态预览 |
+| relay/app.py | 双人房间服务器 |
 
 ## 联机怎么工作
 
-两边各自运行同一套规则，**只互相发送按键**，不发送画面和位置。对手的按键还没到时先预测，到了发现不对就退回那一帧重算（回滚）。
-
-三个通道 `Lan`、`Cloud`、`P2P` 接口完全相同，新增通道照着写就能接上：
-
-```js
-通道.ok                    // 是否可用
-通道.probe()               // 检测并初始化，返回 Promise<boolean>
-通道.open(房间号, 是否房主)  // 返回 Promise<link>；失败时 reject 一段中文提示
-
-link.host                  // 是否房主
-link.kind                  // '局域网' 延迟 2 帧，其他值延迟 3 帧
-link.pub(对象)             // 把字段合并进自己的状态并发给对手（对局中每帧调用）
-link.leave()
-link.onstate = 状态 => {}   // 收到对手的状态，由 ui.js 设置
-link.onjoin / link.onleave
-```
-
-状态字段：`t` 队伍（角色编号数组）、`md` 1 或 3、`rdy` 是否选好、`sk` 第几局、`m` 对局数据包，`z` 符咒编号数组，`v` 规则版本（net.js 的 `VER`）。改了规则就把 `VER` 加一，版本不同的两边不会开打。
-
-- 允许丢包和乱序，每个包都会重复带上对方还没确认的按键，所以用不可靠通道更流畅。
-- 房间号是 4 位数字。二维码网址格式：`网址#r-1234`，打开后自动进房（ui.js 的 `invited`）。
-- 使用哪个远程通道由 ui.js 里的 `Far` 决定：有 `window.claude` 用 `Cloud`，否则用 `P2P`。
+每人建立一条 WebSocket，服务器分配房号和独立席位。只有双方都进入后才交换选人和按键状态。断线后在同一页面自动重连，服务器保留席位 35 秒。主动退出会结束房间。两端使用相同的战斗规则，预测对手的输入，收到确认后回滚。规则变动时更新 rollback.js 的 VER。
 
 ## 改代码时千万注意
 

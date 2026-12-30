@@ -42,28 +42,74 @@ const GEM=[
 const gem=(el,c,id)=>{const C=CH[c],[a,b,l]=GEM[c],ln=c===3||c===5||c===6;el.className='bn'+(beanOf(c)>4?' m':'');el.innerHTML=[...Array(beanOf(c)).keys()].map(k=>`<svg viewBox="-3 -3 42 42" aria-hidden="true"><defs><linearGradient id="${id}a${k}" x1=".2" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="${C.c3}"/><stop offset=".42" stop-color="${C.c1}"/><stop offset="1" stop-color="${C.c2}"/></linearGradient><linearGradient id="${id}b${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#e3bd62"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient><clipPath id="${id}c${k}"><path d="${a}"/></clipPath></defs>
 <path class="o" d="${a}"/><path class="e" d="${a}"/><g class="g"><path d="${a}" fill="url(#${id}a${k})"/><path d="${b}" fill="${C.c2}" opacity=".55"/>${ln?`<path d="${l}" fill="none" stroke="${C.c3}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>`:`<path d="${l}" fill="${C.c3}" opacity=".5"/>`}<g clip-path="url(#${id}c${k})"><path class="h" d="M-14 -4L-5 -4L-17 42L-26 42Z" fill="#fff" opacity=".8"/><ellipse cx="12.5" cy="12" rx="3.4" ry="5.6" transform="rotate(28 12.5 12)" fill="#fff" opacity=".85"/></g></g><path class="r" d="${a}" stroke="url(#${id}b${k})"/></svg>`).join('');};
 // —— 流程 ——
-const title=()=>{mode='title';if(link){link.leave();link=null;}rb=null;ai=null;paused=false;Snd.music(false);show('title');put($('#hero'),pic(team[0][0]??0,1000));{const a=Math.random()*NSEL|0;demo=newMatch(SEL[a],SEL[(a+1+Math.random()*(NSEL-1)|0)%NSEL]);}demo.ph='fight';demo.F.forEach(f=>f.en=2);demo.ai=[makeAI(2),makeAI(2)];V.reset();};
-// 扫码进来的网址带 #r-房间号：自动加入那个房间
-let Far=Cloud; // 远程通道：Claude 网页里用平台房间，普通网站上用免账号直连
-const WEB='https://claude.ai/artifact/QXRdw5um5sw7kdd8b42ccn';
-const invited=async()=>{const m=/^#r-(\d{4})$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search);}catch{}
-  lobby();toast('正在进入房间……');for(let i=0;i<60&&mode==='lobby';i++){const N=Lan.ok?Lan:Far.room&&Far.ok?Far:null;if(N){await open(N,m[1],false);return;}await new Promise(r=>setTimeout(r,250));}
-  if(mode==='lobby')toast('没连上房间，请确认已登录，或和朋友连同一个 Wi-Fi');};
-const lobby=()=>{mode='lobby';show('lobby');drawLobby();};
-const drawLobby=()=>{const f=(id,ok,t,N)=>{$(id+' .st').textContent=t;$(id+' .ops').hidden=!ok;const rl=$(id+' .rl'),key=LANG+(ok?N.rooms.join():'');if(rl._k===key)return;rl._k=key;rl.replaceChildren(...(ok?N.rooms:[]).map(c=>{const b=document.createElement('button');b.textContent=T('加入 ')+c;b.onclick=()=>open(N,c,false);return b;}));};
-  f('#lan',Lan.ok,Lan.ok?T('让对手的设备也连上这个 Wi-Fi，浏览器打开 ')+((Lan.addr||[]).slice(0,2).join(T(' 或 '))||location.origin):T('要用局域网版：在电脑上解压后双击启动文件，两台设备打开窗口里显示的网址，就能在这里开房间。'),Lan);
-  f('#cloud',Far.room&&Far.ok,Far.room?(Far.ok?Far===P2P?T('不用注册，不用登录，也不用连同一个 Wi-Fi。创建房间后让朋友扫码就能进来。'):T('对手打开同一个网页，输入房间号就能进来。双方都要登录 Claude，并且对手要被你邀请到这个页面。'):T(Far===P2P?'正在连接……':'正在连接……连不上时，请确认已经登录。')):T('远程对战要用网页版链接打开（局域网版不经过外网）。'),Far);};
-const open=async(N,code,host)=>{if(!/^\d{4}$/.test(code))return toast('房间号是 4 位数字');try{Snd.init();const L=await N.open(code,host);link=L;peer={};round=0;L.onstate=onstate;L.onleave=()=>{if(link!==L)return;link=null;toast('对手离开了房间');L.leave?.call&&N===Far&&L.leave();title();};
-    if(host){show('wait');mode='wait';$('#w-code').textContent=code;const base=N===Lan?((Lan.addr||[])[0]||location.origin)+'/':N===P2P?location.origin+location.pathname:WEB,qr=qrCanvas(base+'#r-'+code);$('#w-qr').replaceChildren(...(qr?[qr]:[]));$('#w-tip').textContent=N===Lan?T('朋友的手机要连同一个 Wi-Fi，不用登录')+'  '+base:T(N===P2P?'朋友不用注册登录，用手机相机扫一下就行':'朋友要登录 Claude，并且你已把页面分享给对方');L.onjoin=()=>{Snd.ok();select();};}else{Snd.ok();select();}
-  }catch(e){toast(typeof e==='string'?e:'连接失败，请再试一次');}};
-const onstate=d=>{if(!d||typeof d!=='object')return;peer=d;if(d.m&&rb)rb.recv(d.m);if(mode==='select')peerUI();if(mode==='wait'&&link)select();};
+const title=()=>{if(mode==='lobby'){pendingRoom?.leave();pendingRoom=null;Rooms.clearCode();}mode='title';if(link){link.leave();link=null;}rb=null;ai=null;paused=false;Snd.music(false);show('title');put($('#hero'),pic(team[0][0]??0,1000));{const a=Math.random()*NSEL|0;demo=newMatch(SEL[a],SEL[(a+1+Math.random()*(NSEL-1)|0)%NSEL]);}demo.ph='fight';demo.F.forEach(f=>f.en=2);demo.ai=[makeAI(2),makeAI(2)];V.reset();};
+// 房间只在用户建房、输入房号或打开有效邀请时连接。
+let pendingRoom=null;
+const publicURL='https://jinxingyu20101228-tech.github.io/zhenling-yezhan/';
+const statusRoom=message=>{$('#room-status').textContent=T(message);};
+const busyRoom=value=>{
+  $('#room-create').disabled=$('#room-join button').disabled=$('#room-code').disabled=value;
+};
+const lobby=()=>{
+  mode='lobby';show('lobby');busyRoom(false);statusRoom('');
+};
+const enterRoom=code=>{
+  if(mode!=='lobby'||pendingRoom||link)return;
+  if(code!==null&&!/^\d{6}$/.test(code))return statusRoom('请输入六位房间号');
+  if(location.origin!==new URL(publicURL).origin){
+    location.assign(publicURL+(code?'?room='+code:'?online=1'));
+    return;
+  }
+  busyRoom(true);statusRoom('正在启动联机服务器，首次连接可能需要约一分钟。');
+  const room=Rooms.connect(code,{
+    seat(L){
+      pendingRoom=null;link=L;peer={};round=0;rb=null;
+      Rooms.clearCode();
+      if(!L.host)return;
+      mode='wait';show('wait');
+      $('#w-code').textContent=L.code;
+      const url=publicURL+'?room='+L.code;
+      const qr=qrCanvas(url);
+      $('#w-qr').replaceChildren(...(qr?[qr]:[]));
+      $('#w-copy').onclick=async()=>{
+        try{await navigator.clipboard.writeText(url);toast('邀请链接已复制');}
+        catch{window.prompt(T('复制邀请链接'),url);}
+      };
+    },
+    pair(){Snd.ok();select();},
+    status(message){
+      if(mode==='lobby')statusRoom(message);
+      else if(mode==='wait')$('#w-tip').textContent=T(message||'请保持此页面打开，等待朋友加入。');
+      else if(message)toast(message);
+    },
+    state(d){
+      if(link!==room||!Array.isArray(d.t)||d.t.length>3||!Array.isArray(d.z)||d.z.length>3)return;
+      peer=d;
+      if(d.m&&rb&&d.sk===round)rb.recv(d.m);
+      if(mode==='select')peerUI();
+    },
+    end(message){
+      if(pendingRoom===room)pendingRoom=null;
+      if(link===room){link=null;rb=null;ai=null;paused=false;Snd.music(false);}
+      lobby();statusRoom(message);
+    }
+  });
+  pendingRoom=room;
+};
+const invited=()=>{
+  if(pendingRoom||link)return;
+  const code=Rooms.roomCode();
+  if(code){lobby();$('#room-code').value=code;enterRoom(code);}
+  else if(/^#r-\d+$/.test(location.hash)){lobby();statusRoom('旧房间已停用，请让朋友重新建房。');}
+  else if(new URLSearchParams(location.search).get('online')==='1')lobby();
+};
 // 选人分页：每页 6 人，左右按钮、滑动或方向键翻页
 const PER=6;let page=0;const turn=d=>{const n=Math.ceil(NSEL/PER),p=Math.max(0,Math.min(n-1,page+d));if(p===page)return;page=p;draw();const l=$('#s-list');l.classList.remove('l','r');void l.offsetWidth;l.classList.add(d>0?'r':'l');};
 const names=a=>a.map(c=>T(CH[c].n)).join('、'),okT=a=>Array.isArray(a)&&a.length===md&&a.every(c=>SEL.includes(c))&&new Set(a).size===md;
 const setMd=v=>{md=v;store.set('md',v);if(v===1)team=team.map(a=>a.slice(0,1));draw();};
-const select=()=>{mode='select';rdy=false;who=0;paused=false;if(md===1)team[0]=team[0].slice(0,1);show('select');$('#zs').hidden=true;Snd.music(false);$('#s-tab').hidden=$('#s-lv').hidden=!!link;$('#s-peer').hidden=!link;look=team[0][0]??0;page=SEL.indexOf(look)/PER|0;draw(1);};
+const select=()=>{if(link)rb=null;mode='select';rdy=false;who=0;paused=false;if(md===1)team[0]=team[0].slice(0,1);show('select');$('#zs').hidden=true;Snd.music(false);$('#s-tab').hidden=$('#s-lv').hidden=!!link;$('#s-peer').hidden=!link;look=team[0][0]??0;page=SEL.indexOf(look)/PER|0;draw(1);};
 const pubSel=()=>link?.pub({t:team[0],md,rdy,sk:round,z:ZS[md],v:VER});
-const peerUI=()=>{if(!link)return;if(!link.host&&(peer.md===1||peer.md===3)&&peer.md!==md&&!rdy){md=peer.md;team[0]=team[0].slice(0,md);draw();return;}
+const peerUI=()=>{if(!link)return;if(!link.host&&(peer.md===1||peer.md===3)&&peer.sk===round&&peer.md!==md){rdy=false;md=peer.md;team[0]=team[0].slice(0,md);draw();return;}
   if(peer.t&&peer.v!==VER){$('#s-peer').textContent=T('两边的网页版本不同，请都刷新');return;}
   const ok=peer.sk===round,t=okT(peer.t)?peer.t:null,some=Array.isArray(peer.t)?peer.t.filter(c=>SEL.includes(c)):[];$('#s-peer').textContent=!ok?T('对手正在过来'):T(peer.rdy?'对手已选好：':'对手在看：')+names(some);$('#s-go').textContent=T(rdy?'等待对手':'就选这位');if(rdy&&ok&&peer.rdy&&t&&peer.md===md&&okT(team[0])&&okZ(peer.z,md)&&okZ(ZS[md],md))startNet();};
 const pick=i=>{if(link&&rdy)return;const w=link?0:who,t=team[w];look=i;if(md===1)team[w]=[i];else{const k=t.indexOf(i);if(k>=0)t.splice(k,1);else if(t.length<3)t.push(i);else t[2]=i;}if(!w)store.set('team',JSON.stringify(t));draw(1);};
@@ -114,21 +160,22 @@ const hud=()=>{S.F.forEach((f,i)=>{if(cur.c[i]!==f.c)bar(i,f.c);const e=$('.p'+i
   const o=S.F[1-cur.me],can=canPo(f,o),go=can&&f.cb<=0&&f.en>0;cd(b[4],f.cb,CDB);b[4].classList.toggle('rdy',go);b[4].classList.toggle('lk',go);b[4].classList.toggle('dim',!go);b[4].classList.toggle('cd',f.cb>0);const gs=f.cb>0?String(Math.ceil(f.cb/60)):T('破');if(cur.gs!==gs){cur.gs=gs;b[4].firstElementChild.textContent=gs;}
   if(cur.ask){cur.ask=0;if(!go&&S.ph==='fight'&&f.cb<CDB-20){tip(f.cb>0?T('破势冷却中')+' '+Math.ceil(f.cb/60):T(f.en<1?'没有豆，用不了破势':f.s==='down'||o.ct?'现在用不了破势':'对手放技能时才能用破势'));}}
   const ph=S.ph+S.rd+(S.pt>55?1:0);if(cur.ph!==ph){cur.ph=ph;if(S.ph==='intro'&&S.pt<=55)msg(S.T[0].length>1&&S.rd>1?CH[S.F[S.win===2?cur.me:1-S.win].c].n:S.T[0].length>1?'车轮战':['第一局','第二局','决胜局'][Math.min(2,S.rd-1)]),S.T[0].length<2&&tip(S.rd>1?T('三局两胜')+'  '+S.F[cur.me].w+T(' 比 ')+S.F[1-cur.me].w:T('三局两胜，先赢两局'));else if(S.ph==='intro')setTimeout(()=>mode==='fight'&&msg('开战'),350);}
-  if(link&&rb){$('#netm').textContent=rb.stall>20?T('等待对手的网络……'):'';}
+  if(link&&rb){$('#netm').textContent=!link.online?T('连接中断，正在重连……'):link.away?T('对手掉线，正在等待重连……'):rb.stall>20?T('等待对手的网络……'):'';}
   if(S.ph==='over'&&S.pt>20&&!overAt){overAt=1;const a=S.F[0].w,d=S.F[1].w,m=cur.me?d:a,o=cur.me?a:d;$('#over h2').textContent=T(m===o?'平手':m>o?'胜':'败');$('#over .mid p').textContent=T(cur.me?'对手':'我方')+' '+a+T(' 比 ')+d+' '+T(cur.me?'我方':'对手');$('#o-sel').hidden=!!link;show('over');Snd.music(false);}};
 // —— 主循环 ——
 let last=0,acc=0,slowAcc=0,ft=16,fc=0;const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(100,t-last);last=t;if(mode==='load')return;
   if(mode==='select'||mode==='wait'||mode==='lobby')return;ft+=(dt-ft)*.05;if(++fc>50&&document.visibilityState==='visible'){if(ft>21&&scale>.45){scale*=ft>32?.7:.84;V.q=Math.max(.4,V.q*(ft>32?.65:.84));fit();fc=0;}else fc=30;}
   acc+=dt;let n=0;const live=mode==='fight';while(acc>=16.6&&n<4){acc-=16.667;n++;
     if(live){if(paused&&!link){continue;}if(!link&&V.slow>0){V.slow--;if(slowAcc++%3)continue;}
-      if(rb){if(rb.tick(input())){}S=rb.S;link?.pub({m:rb.pack()});}else{step(S,input(),ai(S,1));}
+      if(rb){if(link.online&&!link.away){rb.tick(input());link.pub({m:rb.pack()});}S=rb.S;}else{step(S,input(),ai(S,1));}
       pump(S);V.tick(S,S.fz>0);}
     else if(demo){step(demo,demo.ai[0](demo,0),demo.ai[1](demo,1));if(demo.ph==='over')title();else{for(const e of EV)if(e.n==='cine')e.n='_';pump(demo,true);V.tick(demo,false);if(demo.fz>0)demo.fz=0;}}}
   if(acc>50)acc=0;if(n){V.draw(live?S:demo);if(live)hud();}};
 // —— 按钮 ——
 const on=(s,f)=>$(s).addEventListener('click',()=>{Snd.init();Snd.ui();f();});
 const lang=l=>{setLang(l);store.set('lang',LANG);$('#b-lang').textContent=LANG==='ko'?'중국어':'한국어';if(V)calm(V.calm);};on('#b-lang',()=>lang(LANG==='ko'?'zh':'ko'));on('#b-solo',()=>{link=null;select();});on('#b-net',lobby);on('#b-help',()=>{show('help');});$$('.back[data-to]').forEach(b=>b.onclick=title);on('#s-back',()=>title());on('#w-x',()=>title());
-for(const[id,G]of[['#lan',()=>Lan],['#cloud',()=>Far]]){on(id+' .mk',()=>open(G(),CODE(),true));$(id+' form').onsubmit=e=>{e.preventDefault();$(id+' input').blur();open(G(),$(id+' input').value.trim(),false);};}for(const N of[Lan,Cloud,P2P])N.onrooms=()=>mode==='lobby'&&drawLobby();
+on('#room-create',()=>enterRoom(null));
+$('#room-join').onsubmit=e=>{e.preventDefault();const field=$('#room-code');field.blur();enterRoom(field.value.trim());};
 $$('#s-tab button').forEach((b,k)=>b.onclick=()=>{who=k;look=team[k][0]??look;page=SEL.indexOf(look)/PER|0;draw(1);});$$('#s-lv button').forEach((b,k)=>b.onclick=()=>{lv=k;store.set('lv',k);draw();});
 $$('#s-md button').forEach(b=>b.onclick=()=>{if(link&&(!link.host||rdy))return;Snd.init();Snd.ui();setMd(+b.dataset.m);});
 on('#s-z',()=>{if(link&&rdy)return;drawZ();$('#zs').hidden=false;});on('#zs-ok',zClose);
@@ -138,7 +185,7 @@ l.addEventListener('pointerdown',e=>{[sx,sy]=[e.clientX,e.clientY];});
 l.addEventListener('pointerup',e=>{if(sx===null)return;const d=rot?e.clientY-sy:e.clientX-sx;sx=null;if(Math.abs(d)>50){turn(d<0?1:-1);l._sw=performance.now();}});
 l.addEventListener('click',e=>{if(performance.now()-(l._sw||-999)<300){e.stopPropagation();e.preventDefault();}},true);
 addEventListener('keydown',e=>{if(mode!=='select')return;if(e.key==='ArrowLeft')turn(-1);if(e.key==='ArrowRight')turn(1);});}
-on('#s-go',()=>{if(link){rdy=!rdy;pubSel();peerUI();}else startSolo();});
+on('#s-go',()=>{if(link){if(rdy||!link.online||link.away)return;rdy=true;pubSel();peerUI();}else startSolo();});
 on('#pause',()=>{paused=true;$('#menu').hidden=false;$('#menu h2').textContent=T(link?'对战仍在进行':'暂停');});on('#m-on',()=>{paused=false;$('#menu').hidden=true;});on('#m-quit',()=>title());on('#m-snd',()=>{$('#m-snd').textContent=T('声音：'+(Snd.toggle()?'开':'关'));});
 const calm=v=>{V.calm=v;store.set('calm',v?1:0);$('#m-calm').textContent=T('闪光与震动：'+(v?'柔和':'完整'));};on('#m-calm',()=>calm(!V.calm));
 on('#m-full',()=>{if(document.fullscreenElement)document.exitFullscreen();else(document.documentElement.requestFullscreen?.()||Promise.reject()).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>toast('这个浏览器不支持全屏'));});
@@ -151,6 +198,6 @@ const thumbs=async()=>{const L=[...team[0],...SEL,...CH.keys()].filter((c,i,a)=>
   for(let i=0;i<CH.length;i++){if(CH[i].hid)continue;const b=document.createElement('button'),n=document.createElement('span');n._z=CH[i].n;n.append(T(CH[i].n));b.style.setProperty('--k',CH[i].c1);b.append(n);b.setAttribute('aria-label',CH[i].n);b.onclick=()=>{Snd.init();Snd.ui();pick(i);};$('#s-list').append(b);BT[i]=b;}
   $('#loadt').textContent=T('正在绘制 ')+T(CH[team[0][0]??0].n);await rest();art(team[0][0]??0);
   $('#loadt').textContent=T('正在搭建旧城');await rest();A=buildAtlas(G);await rest();V=makeView(G,A,buildStage(G));fit();calm(store.get('calm',matchMedia('(prefers-reduced-motion:reduce)').matches?1:0)==1);$('#load').remove();window.__ok=1;title();requestAnimationFrame(t=>{last=t;frame(t);});thumbs();
-  Lan.probe().then(()=>mode==='lobby'&&drawLobby());Cloud.probe().then(v=>{if(!v&&!window.claude){Far=P2P;return P2P.probe();}}).then(()=>mode==='lobby'&&drawLobby());invited();addEventListener('hashchange',()=>{if(mode==='title'||mode==='lobby')invited();});})().catch(e=>{console.error(e);window.__fail&&window.__fail(e.message);});
+  invited();addEventListener('hashchange',()=>{if(mode==='title'||mode==='lobby')invited();});})().catch(e=>{console.error(e);window.__fail&&window.__fail(e.message);});
 window.__zl={get S(){return S;},set S(v){S=v;},get rb(){return rb;},get V(){return V;},get G(){return G;},get mode(){return mode;},startSolo,team,set md(v){md=v;},set lv(v){lv=v;},pump,hud,stop(){mode='load';},draw(){V.draw(S);}};
 }

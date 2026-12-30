@@ -29,6 +29,15 @@
 })();
 </script>
 <link rel="stylesheet" href="css/style.css">
+<style>
+#lobby .two{bottom:calc(var(--ch)*18)}
+#room-status{position:absolute;bottom:2%;left:4%;width:92%;font-size:clamp(13px,calc(var(--ch)*3.6),21px);text-align:center;color:#ffd98a}
+#lobby button:disabled{opacity:.55}
+#room-join button{min-width:60px}
+#w-copy{padding-left:0}
+#wait #w-code{font-size:max(36px,calc(var(--ch)*14))}
+#wait #w-tx{max-height:96%;overflow:auto;touch-action:pan-y}
+</style>
 </head>
 <body>
 <main id="g">
@@ -52,13 +61,17 @@
   <section id="lobby" class="scr dim" hidden>
     <header><button class="back" data-to="title">返回</button><h2>双人联机</h2></header>
     <div class="two">
-      <article id="lan"><h3>同一个 Wi-Fi</h3><p class="st"></p><div class="ops"><button class="mk">创建房间</button><form><input id="lan-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="房间号" aria-label="局域网房间号"><button>加入</button></form><div class="rl"></div></div></article>
-      <article id="cloud"><h3>不在一起也能打</h3><p class="st"></p><div class="ops"><button class="mk">创建房间</button><form><input id="cloud-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="房间号" aria-label="远程房间号"><button>加入</button></form><div class="rl"></div></div></article>
+      <article><h3>创建房间</h3><p class="st">建房后，把二维码、邀请链接或六位房间号发给朋友。</p>
+        <div class="ops"><button id="room-create" class="mk">创建房间</button></div>
+      </article>
+      <article id="cloud"><h3>加入房间</h3><p class="st">输入朋友的六位房间号，或直接打开邀请链接。</p>
+        <form id="room-join"><input id="room-code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="房间号" aria-label="房间号"><button>加入</button></form>
+      </article>
     </div>
+    <p id="room-status" role="status"></p>
   </section>
-
   <section id="wait" class="scr dim" hidden>
-    <div class="mid"><div id="w-qr" role="img" aria-label="进入房间的二维码"></div><div id="w-tx"><p>让朋友扫码，直接进入房间</p><p id="w-or">或输入房间号</p><strong id="w-code"></strong><p id="w-tip"></p><button id="w-x" class="txt">取消</button></div></div>
+    <div class="mid"><div id="w-qr" role="img" aria-label="进入房间的二维码"></div><div id="w-tx"><p>让朋友扫码，直接进入房间</p><p id="w-or">或输入房间号</p><strong id="w-code"></strong><p id="w-tip"></p><button id="w-copy" class="txt">复制邀请链接</button><button id="w-x" class="txt">取消</button></div></div>
   </section>
 
   <section id="select" class="scr" hidden>
@@ -103,7 +116,7 @@
   </section>
   <p id="toast" role="status" hidden></p>
 </main>
-<script src="js/i18n.js"></script>
+<script src="js/i18n.js?rooms=1"></script>
 <script src="js/sim.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/art.js"></script>
@@ -113,7 +126,7 @@
 <script src="js/fx3.js"></script><script src="js/fx4.js"></script><script src="js/fx2.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/audio.js"></script>
-<script src="js/qr.js"></script><script src="js/net.js"></script><script src="js/p2p.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/qr.js"></script><script src="js/rollback.js"></script><script src="js/rooms.js"></script>
+<script src="js/ui.js?rooms=1"></script>
 </body>
 </html>

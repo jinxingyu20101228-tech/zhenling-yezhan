@@ -9,19 +9,19 @@
 ## 和朋友对战
 
 1. 打开上面的网址，点「双人联机」→「创建房间」
-2. 朋友用相机扫屏幕上的二维码，直接进入房间
+2. 朋友扫码、打开邀请链接或输入六位房间号加入。首次连接可能需要约一分钟。
 
 两个人不用在同一个地方，也不用连同一个 Wi-Fi。
 
 ## 친구와 대전하기
 
 1. 위 주소를 열고 「친구와 대전」에서 방을 만드세요
-2. 친구가 화면의 QR을 카메라로 찍으면 바로 방에 들어와요
+2. 친구가 QR 코드, 초대 링크 또는 여섯 자리 방 번호로 입장해요.
 
 ## 开发说明
 
 纯 JavaScript + WebGL2，没有构建步骤。代码结构和联机原理见 [DEVELOPMENT.md](DEVELOPMENT.md)。
 
-同一个 Wi-Fi 的离线版：在电脑上安装 Node.js，运行 `node server.js`。
+本地预览可运行 `node server.js`。双人对战统一通过公开网址和在线房间服务器进行。
 
-第三方组件：[PeerJS](https://peerjs.com)（MIT，许可证见 `js/peerjs-LICENSE.txt`）；字体 Ma Shan Zheng、Black Han Sans（SIL OFL，许可证见 `fonts/`）。
+字体 Ma Shan Zheng、Black Han Sans（SIL OFL，许可证见 `fonts/`）。
