@@ -81,9 +81,10 @@ imp:{live(x,y,z,t){const g=Math.min(1,t/12);for(const k of[-1,1])S('wisp',x+k*(4
 spike:{live(x,y,z,t){const g=eo(t/30);Q(0,26,x,-3+z*.9,300*g,78*g,0,0,t*.1,[.5,.08,.3],.95,[.05,.01,.04],0,2.8,-7,4);if(t%5===0)P(2,x+rnd(-90,90),rnd(4,30),z,{vy:rnd(2,5),w:9,h:34,c:EC[9].w,d:EC[9].a,l:16});},hit(x,y,z){spikes(x,z,7,250,[1,.95,.82],[.62,.54,.38],32);ring(x,90,z,230,EC[9],16);sparks(x,60,z,12,EC[9],15,{ang:1.57});gring(x,z,360,EC[9],20);shake(9);}},
 pool:{live(x,y,z,t){if(t===1)crack(x,z,520,HELL,86);const g=Math.min(1,t/14);Q(0,1,x,z*.9,460*g,120*g,0,0,0,HELL.a,.5,HELL.z,.7,.5);if(t%4===0)P(17,x+rnd(-170,170),-6,z+rnd(-16,16),{w:80,h:rnd(90,170),ab:1,c:t%8?HELL.a:SOUL.a,d:t%8?HELL.z:SOUL.z,l:24,p:[1],ho:.4,ad:.2,gr:4});},hit(x,y,z,i,last){if(last){for(let k=0;k<5;k++)pillar(x+(k-2)*74,z,110,rnd(240,330),k%2?SOUL:HELL,30);gring(x,z,560,HELL,24);shake(12);}}}};
 const _pas=(e,cur)=>{const K=e.pk,D=PFX[K],PS=PAS[K],T={fn:null,p:e.p,f:e.f,x:e.x,z:e.z,t:0,dur:400,n:'pas',ev:[],on(k,g){T.ev.push([k,g]);}};let last=0,px=e.x,pz=e.z,py=0;
-T.fn=()=>{const F=cur().F[e.p],o=cur().F[1-e.p],live=F.pk===K&&F.pn===e.pn;let t=live?F.pt:last>=PS.dur-4?PS.dur:-1;if(t<0){T.dur=0;return;}if(live){px=F.px;pz=F.pz;py=PS.m==='foe'?o.y:0;}if(t<last)last=t;
- PS.H.forEach((h,i)=>{if(last<h.t&&t>=h.t)D.hit(px,py,pz+3,i,i===PS.H.length-1,o);});if(live&&t>last)D.live(px,py,pz+3,t,F.pf);else if(live)D.live(px,py,pz+3,t+.01,F.pf);last=t;if(!live)T.dur=0;};return T;};
+T.fn=()=>{const F=cur().F[e.p],o=cur().F[1-e.p],live=F.pk===K&&F.pn===e.pn;if(PS.once&&!live&&last>0&&last<PS.dur-6&&F.pn===e.pn&&!F.pk)D.hit(px,py,pz+3);let t=live?F.pt:last>=PS.dur-4?PS.dur:-1;if(t<0){T.dur=0;return;}if(live){px=F.px;pz=F.pz;py=PS.m==='foe'?o.y:0;}if(t<last)last=t;
+ if(!PS.once)PS.H.forEach((h,i)=>{if(last<h.t&&t>=h.t)D.hit(px,py,pz+3,i,i===PS.H.length-1,o);});if(live&&t>last)D.live(px,py,pz+3,t,F.pf);else if(live)D.live(px,py,pz+3,t+.01,F.pf);last=t;if(!live)T.dur=0;};return T;};
 const X3=moreFX3({P,glow,ring,gring,sparks,puff,dust,rock,petals,arc,pillar,bolt,sigil,crack,boom,shock,shake,flash,impact,G,A,V,EC,lays,S,Q,eo,ei,bk,motes,spr,tugFx,claws,hitStar,tendril,spikes,ball,WH,BK});Object.assign(BFX,X3.bfx);Object.assign(PFX,X3.pfx);
+const X4=moreFX4({P,glow,ring,gring,sparks,puff,dust,rock,arc,pillar,sigil,crack,boom,shock,shake,flash,impact,V,EC,S,Q,eo,ei,bk,spr,tugFx,WH});Object.assign(BFX,X4.bfx);Object.assign(PFX,X4.pfx);
 // —— 符咒 ——
 const ZC=[{a:[.45,.9,1.2],z:[.1,.24,.6],w:WH},{a:[1.15,.24,.2],z:[.4,.03,.06],w:[1.2,1,.9]},{a:[.45,1.1,.5],z:[.1,.42,.2],w:[1,1.2,.86]},{a:[1.1,1.02,.8],z:[.42,.34,.2],w:WH},{a:[.4,1.1,.95],z:[.06,.36,.42],w:[1.1,1.2,1]},{a:[1.2,.5,.14],z:[.55,.1,.03],w:[1.2,1.05,.7]},GOLD,{a:[1.05,.12,.24],z:[.34,.01,.07],w:[1.2,.7,.7]},{a:[.5,.62,1.2],z:[.12,.12,.6],w:[1,1.05,1.2]}];
 const _sum=(e,ghost)=>{const k=e.zk,E=ZC[k],x=e.x,X=e.x2,z=e.z,Z=e.z2;
@@ -99,7 +100,8 @@ const _sum=(e,ghost)=>{const k=e.zk,E=ZC[k],x=e.x,X=e.x2,z=e.z,Z=e.z2;
   if(k===8){P(8,X,110,Z-3,{w:250,h:250,c:E.a,d:E.z,l:36,p:[12,3,1],ho:.6,L:0});for(let i=0;i<12*V.q;i++)P(2,X+rnd(-80,80),rnd(0,120),Z+3,{vy:rnd(6,14),w:rnd(40,100),h:6,al:1,l:20,c:E.w,d:E.a});}};
 const _zboom=e=>{const E=ZC[5],x=e.x,z=e.z;impact(3);flash([1,.8,.5],.5);shock(x,60,z,2);boom(x,90,z,360,E);for(const[w,h]of[[300,460],[150,620]])pillar(x,z,w,h,E,40);puff(9,x,120,z-1,8,190,{a:[.36,.3,.28],z:[.1,.07,.06]},9,{ad:0,up:4,l:60,L:0});for(let i=0;i<9;i++)P(5,x+rnd(-140,140),rnd(20,200),z+4,{w:rnd(90,190),vy:rnd(3,10),c:E.a,d:E.z,l:rnd(24,40)|0,ad:.3});rock(x,30,z,14,54,EC[5],20);crack(x,z,760,E,70);sparks(x,70,z,34,E,28);shake(30);};
 // 常驻：龙、炸弹、渡魂灯、金身、噬血、流转
-const _zlive=(f,t)=>{const z=f.z,x=f.x,y=f.y;
+const _parry=X4.parry;
+const _zlive=(f,t)=>{const z=f.z,x=f.x,y=f.y;if(f.ic>0)X4.frozen(f,t);
   if(f.zd>0){const d=f.zdf,n=f.zd,al=Math.min(1,n/6,(76-n)/9),E=ZC[4],Zz=f.zdz,wy=(u,k)=>118+Math.sin(u*.2)*30*k,N=17;
     for(let i=N;i>=1;i--){const q=n-i*3.1;if(q<-10)continue;const X=f.zdx-d*(70+i*43),k=1-i/N*.3,Y=wy(q,.5+i*.05)+ (q<6?(q-6)*9:0),r=Math.cos(q*.2)*.3*(.5+i*.05),L=i%2&&i>2?0:1;if(i===N)S('dgT',X-d*10,Y,Zz+2,1.15,{f:d,r:-r,a:al,L:1});else S('dgB',X,Y,Zz+(N-i)*.1,(1.08-Math.pow(i/N,3)*.55),{f:d,r:-r,a:al,L:1});if(i===4||i===11)S('dgC',X+d*4,Y-44*k,Zz+4,.95,{f:d,r:Math.sin(n*.45+i)*.35,a:al,L:1});}
     const hy=wy(n,.5)+6,hr=-Math.cos(n*.2)*.12;S('dgH',f.zdx+d*4,hy,Zz+6,1.32,{f:d,r:hr,a:al});Q(0,1,f.zdx-d*200,-hy+Zz*.9,900,360,0,0,0,E.a,.32*al,E.z,1,.2);
@@ -110,7 +112,7 @@ const _zlive=(f,t)=>{const z=f.z,x=f.x,y=f.y;
   if(f.ui>0)Q(1,3,x,-y-108+z*.9,260,300,0,0,1,ZC[3].w,f.ui/60,ZC[3].a,1,.93,.05,.03);
   if(f.lf>0){const E=ZC[7],a=f.lf<90&&f.lf%14<6?.3:1;Q(0,3,x,z*.9,220,54,0,0,t*.03,E.a,.9*a,E.z,1,.88,.1,.06);if(t%3===0){const q=t*.16;P(5,x+Math.cos(q)*66,y+20+(t%60)*2.6,z+Math.sin(q)*10,{w:rnd(26,46),vy:2,c:E.a,d:E.z,l:20,ad:.3,L:Math.sin(q)>0?1:0});}}
   if(f.hc){const E=ZC[8];Q(0,8,x,z*.9,200,50,0,0,0,E.w,.5,E.z,1,12,2,1);if(t%14===0)P(1,x+rnd(-50,50),y+rnd(0,40),z+3,{vy:rnd(3,6),w:rnd(9,18),c:E.w,d:E.a,l:26,p:[1]});}};
-return{_atk,_pas,_aura,_sum,_zboom,_zlive,...X3.fx,
+return{_atk,_pas,_aura,_sum,_zboom,_parry,_zlive,...X3.fx,...X4.fx,
 fire:{s1(T,t){const E=EC[0],f=T.f;if(t===2){glow(T.x+f*50,120,T.z,260,E.a,14,.8);sigil(T.x+f*70,120,T.z,190,E,24,{w:90,h:190});}
   if(t>=9&&t<37){const x=T.X(t<12?30+(t-9)*17:80+(t-12)*28),fl=1+Math.sin(t*1.1)*.28;S('falcon',x,128,T.z+2,1.55*eo((t-8)/5),{f,sy:fl,c:[1.15,1.1,1.05]});puff(5,x-f*110,118,T.z,3,92,E,3,{ad:.3,vx:-f*3});P(2,x-f*150,128,T.z,{w:330*f,h:60,c:E.a,d:E.z,l:12,ad:.5,a:.8});sparks(x-f*80,120,T.z,3,E,9);if(t%5===0){gring(x,T.z,200,E,18);P(17,x-f*60,-4,T.z,{w:90,h:rnd(110,190),ab:1,c:E.a,d:E.z,l:26,p:[1],ad:.25,ho:.4,gr:4});}shake(2.6);}
   if(t===36){const x=T.X(600);for(const d of[300,470,620])T.on(36+(620-d)/60|0,()=>pillar(T.X(d),T.z,150,300,E,30));boom(x,130,T.z,270,E);for(let i=0;i<9;i++){const a=i*.7;P(5,x,130,T.z+2,{vx:Math.cos(a)*15,vy:Math.sin(a)*15,w:110,c:E.a,d:E.z,l:26,ad:.3});}shake(16);}}},

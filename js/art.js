@@ -186,18 +186,23 @@ const PZ={
  twirl:[.05,0, 1.9,-.1, -1.9,-.1, .9,-1.2, -.2,-.2, -2,.25,.2],
  hop:[.2,-.1, 1.4,.5, -.9,.9, 1.6,-1.5, .2,-1.2, 14,.1,.3],
  kickH:[-.55,.35, -.6,1.0, .9,1.1, 2.0,-.05, -.1,-.05, -2,-.05,2.2],
+ draw:[-.02,-.06, 1.5,.1, -1.35,2.75, .62,-.35, -.62,-.12, -9,0,.02],
+ shoot:[.04,-.04, 1.52,.04, -1.75,.55, .66,-.38, -.66,-.12, -10,0,.02],
+ drawUp:[-.3,-.3, 2.35,.1, -.5,2.7, .5,-.4, -.55,-.2, -8,0,-.86],
+ shootUp:[-.26,-.3, 2.38,.04, -1.1,.7, .52,-.4, -.56,-.2, -8,0,-.86],
+ guard:[.16,-.1, .95,1.0, .5,1.5, .72,-.85, -.75,-.35, -16,0,-1.15],
  win:[-.12,-.08, 2.9,.12, -.35,1.7, .25,-.1, -.28,-.1, 0,0,-1.2]
 };
 const SK={hip:98,neck:-55,sho:-49,arm:31,leg:45,shin:47};
 
 function buildAtlas(G){
-  const S=2.4,W=2048,Hh=4096,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');let x=2,y=2,rh=0;const A={};
+  const S=2.4,W=2560,Hh=4096,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');let x=2,y=2,rh=0;const A={};
   const jobs=[],add=(k,l,t,r,b,fn,s=S)=>jobs.push([k,l,t,r,b,fn,s,LW]);
   const pack=()=>{jobs.sort((a,b)=>(b[4]-b[2])*b[6]-(a[4]-a[2])*a[6]);for(const[k,l,t,r,b,fn,s,lw]of jobs){LW=lw;const w=Math.ceil((r-l)*s),h=Math.ceil((b-t)*s);if(x+w>W-2){x=2;y+=rh+3;rh=0;}g.save();g.translate(x-l*s,y-t*s);g.scale(s,s);fn(g);g.restore();
     A[k]={u:[x/W,y/Hh,(x+w)/W,(y+h)/Hh],w:r-l,h:b-t,cx:(l+r)/2,cy:(t+b)/2};x+=w+3;rh=Math.max(rh,h);}};
   for(const id in ART){const a=ART[id];LW=2.2;
     add(id+'head',-34,-48,28,44,a.head);add(id+'torso',-38,-68,36,10,a.torso);
-    for(const p of['ua','fa'])add(id+p,-22,-22,22,50,a[p]);add(id+'th',-20,-16,20,58,a.th);add(id+'sh',-20,-14,28,52,a.sh);if(a.wp)add(id+'wp',-56,-26,98,28,a.wp);}
+    for(const p of['ua','fa'])add(id+p,-22,-22,22,50,a[p]);add(id+'th',-20,-16,20,58,a.th);add(id+'sh',-20,-14,28,52,a.sh);if(a.wp)add(id+'wp',...(a.wb||[-56,-26,98,28]),a.wp);}
   // 水鲸：绝技用
   add('whale',-170,-80,170,90,g=>{const c=g.createLinearGradient(0,-70,0,70);c.addColorStop(0,'#1f7fd6');c.addColorStop(.55,'#0e4fae');c.addColorStop(1,'#bff2ff');
     LW=3;g.fillStyle=c;const b='M158,-8 Q150,-46 92,-56 Q20,-66 -50,-34 Q-96,-14 -124,-20 Q-150,-48 -166,-44 Q-160,-22 -140,-8 Q-164,2 -164,18 Q-140,18 -118,2 Q-80,24 -20,40 Q60,60 120,40 Q156,26 158,-8Z';
