@@ -37,12 +37,30 @@ ART.frost={b:1.03,
   for(const[x,y]of[[78,20],[84,24],[90,22],[72,15]])ln(g,`M92,2 Q${x+4},${y*.5} ${x},${y}`,'#eaf6ff',2.6);
   g.save();g.shadowColor='#8fd0ff';g.shadowBlur=12;pt(g,'M96,-6 L104,-15 L118,-9 L143,0 L118,9 L104,15 L96,6Z','#f4fbff','M94,0 L145,0 L118,11 L104,17 L94,8Z','#86b8ec',2);g.restore();ln(g,'M102,0 L138,0','#4a86d0',1.5);pt(g,'M90,-7 L99,-7 L99,7 L90,7Z','#4a86d0',null,null,1.5);pt(g,'M-84,-5 L-91,0 L-84,5Z','#cfe6ff',null,null,1.5);}
 };
+// —— 燕归：炭灰短外套、朱红长围巾、腰间一圈燕尾镖 ——
+// 燕尾镖：三片弯刃围着一个环，像三只首尾相接的燕子
+const swal=(g,r,c=['#f4f8fb','#8c9aa8'],w=3)=>{for(let i=0;i<3;i++){g.save();g.rotate(i*2.0944);const p=new Path2D(`M${-r*.12},${-r*.2} C${r*.1},${-r*.62} ${r*.42},${-r*.92} ${r*.96},${-r*.98} C${r*.66},${-r*.78} ${r*.52},${-r*.56} ${r*.5},${-r*.34} C${r*.42},${-r*.44} ${r*.3},${-r*.4} ${r*.2},${-r*.1}Z`),G=g.createLinearGradient(0,-r,r*.5,0);G.addColorStop(0,'#ffffff');G.addColorStop(.45,c[0]);G.addColorStop(1,c[1]);g.lineJoin='round';g.strokeStyle='#15101a';g.lineWidth=w;g.stroke(p);g.fillStyle=G;g.fill(p);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=w*.4;g.stroke(new Path2D(`M${r*.02},${-r*.36} C${r*.2},${-r*.68} ${r*.46},${-r*.86} ${r*.82},${-r*.94}`));g.restore();}g.fillStyle='#15101a';g.beginPath();g.arc(0,0,r*.3,0,7);g.fill();g.fillStyle='#c8202e';g.beginPath();g.arc(0,0,r*.23,0,7);g.fill();g.fillStyle='#15101a';g.beginPath();g.arc(0,0,r*.11,0,7);g.fill();};
+ART.dart={b:.92,
+ torso(g){pt(g,'M-14,4 L-15,-24 Q-20,-44 -13,-55 L10,-57 Q19,-48 15,-26 L14,4Z','#343844','M-24,-60 L-5,-60 L-5,6 L-24,6Z','#1b1d26');
+  pt(g,'M-4,-57 L8,-58 L6,-30 L10,2 L0,2 L-3,-30Z','#e9e4dc','M-6,-60 L1,-60 L0,4 L-6,4Z','#b4aca4',1.4);ln(g,'M-4,-54 L-3,-30 L0,2 M8,-55 L6,-30 L10,2','#c8202e',1.8);
+  ln(g,'M-15,-14 L14,-20','#6a4a34',5);ln(g,'M-15,-14 L14,-20','#a87a54',1.6);for(const[x,y]of[[-9,-15],[0,-17],[9,-19]]){g.save();g.translate(x,y);g.rotate(x);swal(g,6.5,['#e4ecf2','#8c9aa8'],1.2);g.restore();}
+  // 围巾
+  pt(g,'M-17,-46 Q-14,-64 0,-64 Q14,-65 17,-52 Q10,-42 0,-42 Q-10,-40 -17,-46Z','#d8283a','M-20,-66 L-5,-66 L-6,-38 L-20,-40Z','#8a1222',1.8);ln(g,'M-12,-53 Q0,-47 14,-55 M-10,-47 Q0,-43 10,-48','#8a1222',1.3);},
+ ua(g){limb(g,15,14,30,'#343844','#1b1d26',{fold:1});ln(g,'M-7,20 L7,18','#c8202e',3);},
+ fa(g){limb(g,13,11,23,'#343844','#1b1d26');pt(g,'M-7,10 L7,9 L6,22 L-6,23Z','#e9e4dc','M-10,6 L-1,6 L-1,25 L-10,25Z','#b4aca4',1.3);ln(g,'M-6,13 L6,12 M-6,18 L6,17','#8a8078',1.2);fist(g,24,'#ffe2cc','#d89c84',.92);ln(g,'M-5,27 L5,26','#15101a',3);},
+ th(g){limb(g,18,14,44,'#4a4650','#2a2832',{fold:1});pt(g,'M-8,14 L4,13 L4,28 L-7,29Z','#343844',null,null,1.4);},
+ sh(g){limb(g,13,10,35,'#4a4650','#2a2832');for(const y of[6,13,20,27])ln(g,`M-7,${y} L7,${y-2}`,'#e9e4dc',2.6);shoe(g,38,'#c8202e','#7a1020','#f4f0ea',.94);},
+ wb:[-26,-26,30,26],
+ wp(g){g.save();g.translate(4,0);swal(g,23,['#f4f8fb','#8c9aa8'],2.6);g.restore();}
+};
 Object.assign(CLOTH,{
+ dart:[{a:'neck',x:-11,y:4,n:10,l:12,w:[15,9],c:'#d8283a',s:'#8a1222',b:1},{a:'neck',x:-9,y:8,n:8,l:12,w:[12,7],c:'#e8485a',s:'#9a1a2c',b:1},{a:'hip',x:-11,y:-7,n:5,l:12,w:[15,5],c:'#343844',s:'#1b1d26',b:1},{a:'hip',x:-3,y:-7,n:5,l:12,w:[15,5],c:'#2a2d38',s:'#15171e',b:1}],
  star:[{a:'head',x:-13,y:-6,n:10,l:12,w:[17,5],c:'#34429a',s:'#161c4c',b:1},{a:'hip',x:-9,y:-7,n:6,l:13,w:[22,38],c:'#3346b4',s:'#1c2670',b:1},{a:'hip',x:6,y:-7,n:5,l:12,w:[17,24],c:'#f4f2ff',s:'#a8a4d4'},{a:'neck',x:-10,y:5,n:8,l:12,w:[8,3],c:'#ffd76a',s:'#a8781e',b:1}],
  frost:[{a:'neck',x:-11,y:3,n:9,l:13,w:[26,46],c:'#21427c',s:'#10234a',b:1},{a:'head',x:-12,y:10,n:7,l:11,w:[14,5],c:'#3a4766',s:'#161d33',b:1},{a:'hip',x:-9,y:-6,n:5,l:13,w:[22,30],c:'#2f5fa8',s:'#183468',b:1},{a:'hip',x:6,y:-6,n:4,l:13,w:[16,21],c:'#e4eefc',s:'#9ab4d8'}]
 });
 const old4=globalThis.extraSprites;
 globalThis.extraSprites=add=>{old4(add);
+ add('fdart',-60,-60,60,60,g=>{g.save();g.shadowColor='#ffffff';g.shadowBlur=8;swal(g,56,['#eef4f8','#8494a4'],4.4);g.restore();},1.1);
  // 星箭：朝右飞
  add('sarw',-84,-20,92,20,g=>{g.save();g.shadowColor='#ffec70';g.shadowBlur=14;ln(g,'M-70,0 L58,0','#2b3aa8',5.5);ln(g,'M-70,0 L58,0','#fff7c0',2.8);pt(g,'M50,-11 L88,0 L50,11 L60,0Z','#fffbe0','M50,0 L90,0 L50,13Z','#ffd23f',1.8);g.restore();for(const k of[-1,1])pt(g,`M-46,0 L-58,${k*14} L-80,${k*16} L-68,0Z`,k<0?'#8fa2ff':'#4a5cd0',null,null,1.6);},1.6);
  // 大星弓
@@ -58,3 +76,4 @@ globalThis.extraSprites=add=>{old4(add);
  add('ispr',-230,-40,236,40,g=>{ln(g,'M-220,0 L120,0','#143468',15);ln(g,'M-220,0 L120,0','#7db8f0',9);ln(g,'M-216,-2.5 L116,-2.5','#ffffff',3);for(let x=-190;x<110;x+=50)ln(g,`M${x},-6 L${x+12},6`,'#2a62b8',3);g.save();g.shadowColor='#8fd0ff';g.shadowBlur=20;ice(g,'M108,-14 L130,-34 L160,-20 L232,0 L160,20 L130,34 L108,14Z','M104,0 L236,0 L160,24 L130,38 L104,18Z','M122,-22 L160,-12 L206,-3 L130,-6Z',4);g.restore();},1.2);
 };
 }
+ART.wind.wb=[-58,-54,102,54];
