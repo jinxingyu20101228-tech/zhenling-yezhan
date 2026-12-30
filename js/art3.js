@@ -29,6 +29,34 @@ Object.assign(CLOTH,{
 // —— 特效造型 ——
 const old=globalThis.extraSprites;
 globalThis.extraSprites=add=>{old(add);
+  // —— 符咒：唤龙符的龙（头、身节、爪、尾）与爆炎符的炸弹 ——
+  const DI='#0c2026',jade=(g,x0,y0,x1,y1)=>{const G=g.createLinearGradient(x0,y0,x1,y1);G.addColorStop(0,'#eafff4');G.addColorStop(.34,'#7fe6cf');G.addColorStop(.7,'#1f9a94');G.addColorStop(1,'#0e4a5c');return G;},gold=(g,x0,y0,x1,y1)=>{const G=g.createLinearGradient(x0,y0,x1,y1);G.addColorStop(0,'#fff6cf');G.addColorStop(.5,'#f0b840');G.addColorStop(1,'#a3521a');return G;},shp=(g,d,f,w=4)=>{const p=new Path2D(d);g.lineJoin='round';g.strokeStyle=DI;g.lineWidth=w;g.stroke(p);g.fillStyle=f;g.fill(p);return p;};
+  add('dgH',-120,-112,132,84,g=>{
+    // 鬃毛：向后飘的火焰形
+    for(const[d,c]of[['M-6,-34 C-40,-66 -76,-62 -112,-82 C-94,-52 -84,-44 -62,-34 C-86,-36 -100,-30 -116,-34 C-96,-12 -78,-6 -56,-8 C-78,0 -88,8 -108,10 C-84,26 -62,24 -40,16 C-56,30 -64,40 -80,48 C-50,50 -26,40 -4,20Z','#c8371f'],['M0,-30 C-30,-50 -56,-50 -80,-60 C-66,-40 -56,-34 -40,-28 C-60,-26 -70,-20 -84,-20 C-66,-6 -50,-2 -34,-4 C-50,6 -56,12 -70,18 C-48,24 -26,18 -2,10Z','#ffb23e']])shp(g,d,c,c==='#c8371f'?4.5:.1);
+    // 角
+    shp(g,'M2,-36 C-10,-58 -34,-72 -52,-104 C-26,-92 -14,-82 -6,-70 C-10,-84 -8,-94 -12,-108 C6,-90 12,-62 18,-40Z',gold(g,0,-108,0,-36));
+    // 下颌
+    shp(g,'M2,14 C22,30 48,42 78,44 C92,46 100,38 98,30 C80,30 58,20 44,8 L10,2Z',jade(g,0,2,0,50));
+    g.fillStyle='#7a1626';g.fill(new Path2D('M22,6 C44,14 62,24 92,30 L104,10 C76,12 50,6 30,-2Z'));
+    shp(g,'M50,20 C66,14 86,20 108,30 C92,32 74,32 50,20Z','#ff5b5b',2.4);
+    // 上颌与头
+    const p=shp(g,'M-20,-26 C-6,-48 26,-52 42,-40 C56,-46 66,-36 70,-28 C86,-30 98,-32 110,-30 C126,-28 130,-12 120,-2 C108,8 92,6 76,8 C56,8 42,2 30,4 C18,14 4,20 -10,16 C-26,10 -30,-8 -20,-26Z',jade(g,0,-50,0,20));
+    g.save();g.clip(p);g.strokeStyle='rgba(8,60,72,.55)';g.lineWidth=2;for(const[x,y]of[[-12,-14],[0,-24],[2,-6],[14,-16],[-8,4],[12,2]]){g.beginPath();g.arc(x,y,9,-1.2,1.4);g.stroke();}g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3.4;g.stroke(new Path2D('M-14,-30 C0,-44 24,-46 40,-35 M74,-23 C88,-26 100,-27 112,-24'));g.restore();
+    // 牙、鼻、眼、眉
+    g.fillStyle='#fffbe8';g.strokeStyle=DI;g.lineWidth=2;for(const d of['M112,0 L108,20 L98,4Z','M92,6 L88,18 L80,7Z','M72,7 L68,16 L62,6Z','M84,42 L88,26 L94,39Z','M66,38 L70,24 L76,41Z']){const q=new Path2D(d);g.stroke(q);g.fill(q);}
+    g.fillStyle='#0c2026';g.beginPath();g.ellipse(114,-19,5,3.4,-.5,0,7);g.fill();
+    g.save();g.shadowColor='#ffe27a';g.shadowBlur=16;g.fillStyle='#fff3b0';g.fill(new Path2D('M30,-26 C40,-36 54,-32 58,-22 C48,-18 38,-18 30,-26Z'));g.restore();g.fillStyle='#8a1420';g.beginPath();g.ellipse(47,-25,3,6,0,0,7);g.fill();
+    shp(g,'M22,-34 C36,-50 56,-44 66,-30 C52,-34 38,-32 22,-26Z',gold(g,0,-48,0,-26),3);
+    // 须
+    g.lineCap='round';for(const[d,w]of[['M104,2 C90,34 40,70 -20,66','#ffcf5a'],['M108,-30 C96,-66 60,-84 24,-84','#ffcf5a']]){g.strokeStyle=DI;g.lineWidth=7;g.stroke(new Path2D(d));g.strokeStyle=w;g.lineWidth=3.6;g.stroke(new Path2D(d));}
+  },1.5);
+  add('dgB',-46,-56,46,46,g=>{shp(g,'M-18,-32 C-14,-46 -4,-52 14,-54 C10,-44 14,-38 20,-30Z','#e0482a',3.6);const p=shp(g,'M-42,0 C-42,-26 -22,-36 0,-36 C24,-36 42,-24 42,0 C42,26 24,38 0,38 C-24,38 -42,26 -42,0Z',jade(g,0,-36,0,38));g.save();g.clip(p);g.fillStyle='#ffe9b0';g.fill(new Path2D('M-46,18 C-20,28 20,28 46,18 L46,46 L-46,46Z'));g.strokeStyle='rgba(150,84,24,.6)';g.lineWidth=2;for(const x of[-22,-4,14,32])g.stroke(new Path2D(`M${x},22 L${x-6},42`));g.strokeStyle='rgba(8,60,72,.5)';for(let y=0;y<3;y++)for(let x=0;x<5;x++){g.beginPath();g.arc(-40+x*18+(y%2)*9,-20+y*13,10,-1.1,1.5);g.stroke();}g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=3;g.stroke(new Path2D('M-28,-24 C-12,-32 12,-32 28,-22'));g.restore();},1.3);
+  add('dgC',-30,-22,56,54,g=>{shp(g,'M-22,-14 C-8,-22 10,-16 16,-2 C22,8 26,14 34,18 L28,30 C12,26 4,18 -2,8 C-10,6 -20,0 -22,-14Z',jade(g,0,-20,0,30));for(const d of['M24,18 C38,14 48,18 54,28 C44,26 36,28 28,30Z','M26,24 C38,28 42,36 42,48 C34,40 26,36 20,32Z','M20,26 C22,38 18,46 10,52 C12,42 10,34 12,26Z'])shp(g,d,gold(g,0,14,0,52),3);},1.3);
+  add('dgT',-96,-46,30,46,g=>{shp(g,'M26,-14 C-6,-14 -20,-10 -34,-6 C-48,-30 -70,-38 -92,-42 C-84,-22 -78,-14 -66,-6 C-78,-2 -86,2 -94,4 C-82,10 -76,12 -66,10 C-76,20 -82,28 -84,42 C-62,34 -46,24 -34,8 C-20,12 -6,14 26,14Z','#e0482a');shp(g,'M28,-12 C0,-11 -16,-7 -40,1 C-16,8 0,11 28,12Z',jade(g,0,-12,0,14),2);},1.3);
+  add('zbom',-46,-72,46,44,g=>{g.lineCap='round';g.strokeStyle=DI;g.lineWidth=8;const w='M4,-34 C6,-50 18,-52 24,-64';g.stroke(new Path2D(w));g.strokeStyle='#d8b070';g.lineWidth=4;g.stroke(new Path2D(w));shp(g,'M-10,-44 L14,-44 L16,-30 L-12,-30Z','#7a5a2a',4);const G=g.createRadialGradient(-12,-12,4,0,4,42);G.addColorStop(0,'#8a93a8');G.addColorStop(.35,'#3a4256');G.addColorStop(1,'#10131e');const p=new Path2D('M0,-34 A38,38 0 1 1 -.1,-34Z');g.strokeStyle=DI;g.lineWidth=5;g.stroke(p);g.fillStyle=G;g.fill(p);
+    shp(g,'M-13,-18 L15,-20 L17,28 L-11,30Z','#ffe08a',3);g.strokeStyle='#c8281a';g.lineWidth=4;g.stroke(new Path2D('M2,-12 L3,22 M-6,-4 L10,-5 M-5,6 L11,5 M-4,16 C2,10 6,12 10,20'));g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(-20,-10,5,10,.5,0,7);g.fill();},1.4);
+
  // 陨石：迎风面烧红，表面有坑
  add('mrock',-120,-104,120,104,g=>{const d='M108,-6 Q104,58 44,88 Q-20,104 -70,72 Q-116,34 -104,-22 Q-88,-78 -30,-92 Q48,-104 92,-60Z';const G=g.createLinearGradient(-100,-40,110,40);G.addColorStop(0,'#1c0e16');G.addColorStop(.5,'#4a2028');G.addColorStop(.8,'#c8401c');G.addColorStop(1,'#ffc04a');g.fillStyle=G;g.fill(P2(d));g.save();g.clip(P2(d));for(const[x,y,r]of[[-50,-30,24],[-10,38,30],[-70,30,14],[30,-46,18],[46,30,12],[-20,-66,12]]){g.fillStyle='rgba(12,4,10,.6)';g.beginPath();g.ellipse(x,y,r,r*.8,.3,0,7);g.fill();g.strokeStyle='rgba(255,140,70,.55)';g.lineWidth=2.6;g.beginPath();g.ellipse(x+2,y+2,r,r*.8,.3,-.6,1.9);g.stroke();}g.restore();ln(g,'M96,-40 Q70,-20 78,8 Q58,26 70,60 M40,-86 Q34,-60 50,-40','#ffe08a',3.4);g.strokeStyle=INK;g.lineWidth=5;g.stroke(P2(d));},1.5);
  // 轨道炮台

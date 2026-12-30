@@ -217,7 +217,7 @@ function buildAtlas(G){
   // 撑开的伞
   add('umb',-60,-60,60,60,g=>{LW=2.4;for(let i=0;i<8;i++){const a=i*Math.PI/4,b=a+Math.PI/4,m=a+Math.PI/8,r=54;const p=new Path2D();p.moveTo(0,0);p.lineTo(Math.cos(a)*r,Math.sin(a)*r);p.quadraticCurveTo(Math.cos(m)*r*.86,Math.sin(m)*r*.86,Math.cos(b)*r,Math.sin(b)*r);p.closePath();
      g.fillStyle=i%2?'#1f5fb8':'#2f7fd8';g.fill(p);g.strokeStyle=INK;g.lineWidth=2;g.stroke(p);}g.strokeStyle='#bfefff';g.lineWidth=2;for(const r of[22,36]){g.beginPath();g.arc(0,0,r,0,7);g.stroke();}g.fillStyle='#e8f7ff';g.beginPath();g.arc(0,0,5,0,7);g.fill();});
-  extraSprites((k,l,t,r,b,fn,s)=>add(k,l,t,r,b,fn,s*.92));pack();LW=2.2;
+  extraSprites((k,l,t,r,b,fn,s)=>add(k,l,t,r,b,fn,s*.9));pack();LW=2.2;
   if(y+rh>Hh)console.error('atlas overflow',y+rh);A.used=y+rh;
   A.tex=G.tex(cv);A.cv=cv;return A;
 }
