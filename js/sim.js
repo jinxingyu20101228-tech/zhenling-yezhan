@@ -305,10 +305,12 @@ function act(S,f,o,inp){
     if(mv&&!bas&&f.m!=='x'&&f.t>=mv.cn)return start(S,f,o,'a1',inp); // 技能收招可直接接普攻
   }
 }
+// 护盾的豆：打中对手或者护盾被打破都能得，但一个护盾从头到尾只给一个
+function shBean(S,f,id,x,y,z){if(f.sg)return;f.sg=1;const n=Math.min(beanOf(f.c),f.en+1);if(n>f.en){f.en=n;ev(S,id,'bean',f.i,x,y,z,f.f,{n});}}
 function hit(S,a,b,H,i){
   // 护盾：挡掉对手的一次技能（那次技能的所有段数都无效），绝技会直接打碎它
   if(a.m!=='p'&&a.m[0]!=='a'){
-    if(b.sh>0){b.sh=0;ev(S,a.i+'.'+a.sr+'blk','block',b.i,b.x,b.y+105,b.z,b.f,{x:a.m==='x'?1:0});if(a.m!=='x'){b.sb=a.sr;a.hs=b.hs=5;return;}}
+    if(b.sh>0){b.sh=0;ev(S,a.i+'.'+a.sr+'blk','block',b.i,b.x,b.y+105,b.z,b.f,{x:a.m==='x'?1:0});shBean(S,b,a.i+'.'+a.sr+'be',b.x,b.y+105,b.z);if(a.m!=='x'){b.sb=a.sr;a.hs=b.hs=5;return;}}
     if(a.m!=='x'&&b.sb===a.sr)return;
   }
   const armv=b.s==='mv'&&CH[b.c].mv[b.m].arm,arm=armv&&b.t>=armv[0]&&b.t<=armv[1]&&H.big!==2&&H.big!==3;
@@ -319,7 +321,7 @@ function hit(S,a,b,H,i){
   b.hp=Math.max(0,b.hp-d);b.cmb++;b.cdm+=d;
   // 攒豆：每次出招只算一次。单放技能 1 个；连携整套合计 2 个
   if(!a.gb&&(a.m==='s1'||a.m==='s2'||a.m==='lk'||a.m==='rk')){a.gb=1;const g=a.m[0]==='s'?1:2-a.bp,n=Math.min(beanOf(a.c),a.en+g);if(n>a.en){a.en=n;ev(S,a.i+'.'+a.sr+'e','bean',a.i,b.x,b.y+105,b.z,a.f,{n});}}
-  if(!a.sg&&(a.m==='as'||a.m==='sx')){a.sg=1;const n=Math.min(beanOf(a.c),a.en+1);if(n>a.en){a.en=n;ev(S,a.i+'.'+a.sr+'e','bean',a.i,b.x,b.y+105,b.z,a.f,{n});}} // 护盾：每开一次，第一下打中得一个豆
+  if(a.m==='as'||a.m==='sx')shBean(S,a,a.i+'.'+a.sr+'e',b.x,b.y+105,b.z);
   const off=!arm&&b.s==='mv'&&b.m[0]!=='a'&&b.m!=='x'&&b.t>=3&&b.t<lastHit(C0(b));
   if(off){b.dm=b.m;b.dc=b.c;b.dt=b.t;b.dx=b.x;b.dz=b.z;b.dox=b.ox;b.doz=b.oz;b.dof=b.of;b.dgh=b.gh;b.dgb=b.gb;b.dbp=b.bp;b.dsr=b.sr;}
   const hs=H.hs||(H.big===1?5:0);if(hs){a.hs=hs;b.hs=hs;}
