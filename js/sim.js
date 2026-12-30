@@ -239,8 +239,8 @@ const CH=[
 
 for(const c of CH){const K=Object.keys(c.mv).filter(k=>/^a\d/.test(k));c.nh=K.reduce((n,k)=>n+c.mv[k].hits.length,0);c.reach=c.mv.a1.R;} // 整套普攻的判定数、第一段手长
 // 绝技总伤害只看豆数，豆越多越疼：四豆 410，五豆 520，六豆 640。殷阙要七豆：固定扣对手血量上限的六成五，再加一百
-const ULT={4:410,5:520,6:640};
-for(const c of CH){const x=c.mv.x;if(x.fix)continue;const k=ULT[c.bean||4]/x.hits.reduce((n,h)=>n+h.d,0);for(const h of x.hits)h.d=Math.round(h.d*k);}
+const ULT={4:410,5:520,6:640}; // 萧渡的变身冲击只算一半，变身后的鬼相本身已经很强
+for(const c of CH){const x=c.mv.x;if(x.fix)continue;const k=ULT[c.bean||4]*(x.tf?.5:1)/x.hits.reduce((n,h)=>n+h.d,0);for(const h of x.hits)h.d=Math.round(h.d*k);}
 const SEL=CH.map((c,i)=>i).filter(i=>!CH[i].hid),NSEL=SEL.length,beanOf=c=>CH[c].bean||4; // 可选角色；各角色绝技所需豆数，也是上限
 // 技能冷却（秒）：[技能一, 技能二]。位移、短手的快一些，控制强、范围大的慢一些；打出连携时再加 3 秒
 const CDS={fire:[9,12],water:[10,13],metal:[9,12],wood:[11,13],volt:[8,12],earth:[11,14],wind:[10,12],ink:[10,13],ghost:[8,11],void:[9,12,18],demon:[10,13],hole:[10,13],meteor:[10,14],dark:[10,12],light:[8,13],blood:[11,14],time:[12,14]};
