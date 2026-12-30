@@ -154,10 +154,10 @@ const CH=[
   x:{dur:84,tf:10,sd:130,hits:[at(6,0,520,20,{ct:1,dz:260,y1:640,hold:[58,0,130,0,1]}),at(60,0,1000,110,{nd:1,kx:15,ky:14,dz:300,y1:640,hs:10,big:2,rel:1})],ps:[[0,'pray'],[20,'low'],[44,'spread'],[60,'raise']]}}},
 {id:'void',n:'殷阙',el:'空',world:'现代怪谈',tag:'擒拿抛投',bean:7,hp:920,sp:5.9,c1:'#ff4d9d',c2:'#4a0b38',c3:'#ffe6f2',
  line:'他影子里住着别的东西，偶尔会替他张嘴。',
- pa:'影手拉人，过肩摔。开骨笼后普攻突进、点燃影火',sk:['影噬','骸骨擒','影噬·合掌','赤瞳·天旋','骸骨·坠门','骨笼','碎笼'],gl:['噬','擒','掌','瞳','门','骨','碎'],
+ pa:'影手拉人，过肩摔。开护盾后普攻突进、点燃影火',sk:['影噬','骸骨擒','影噬·合掌','赤瞳·天旋','骸骨·坠门','骨手护盾','震开'],gl:['噬','擒','掌','瞳','门','护','震'],
  mv:{...basics('void'),
-  // 骨笼：肋骨从影子里长出来围住自己，能挡掉对手的一次技能（绝技挡不住）。笼子还在时：
-  // 普攻变成突进，打中定身半秒并点燃影火；骸骨擒会把人烧起来；再按一次就把笼子炸开
+  // 骨手护盾：一只巨手从背后松松地拢住自己，能挡掉对手的一次技能（绝技挡不住）。护盾还在时：
+  // 普攻变成突进，打中定身半秒并点燃影火；骸骨擒会把人烧起来；再按一次就把手震开
   s3:{dur:26,cn:12,rg:0,hits:[],ps:[[0,'pray'],[8,'spread'],[18,'proud']]},
   sx:{dur:44,cn:30,hits:[h(9,0,380,58,{ky:10,kx:3,big:1,dz:90,y1:420,hs:6})],ps:[[0,'crouch'],[8,'spread'],[26,'proud']]},
   as:{dur:36,nx:21,cn:15,mo:[[2,9,30]],R:150,hits:[h(10,56,180,20,{kx:0,st:30,g:30,hs:5,burn:[4,30,10]})],ps:[[0,'low'],[2,'rush'],[9,'claw'],[22,'back']]},
@@ -252,7 +252,7 @@ let EV=[];               // 视图层每帧取走的事件
 const ev=(S,k,n,p,x,y,z,f,e)=>EV.push({fr:S.fr,k:S.rd+':'+k,n,p,x,y,z,f,...e});
 
 const mkF=(c,i,wins)=>({c,i,x:i?230:-230,y:0,z:25,vx:0,vy:0,vz:0,f:i?-1:1,hp:CH[c].hp,en:wins?.en??1,gb:0,bp:0,s:'idle',t:0,m:'',ox:0,oz:0,of:1,gh:0,ct:0,sr:0,qk:0,
-  c1:0,c2:0,m1:1,m2:1,wk:0,cb:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
+  c1:0,c2:0,m1:1,m2:1,wk:0,cb:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
 const TM=a=>Array.isArray(a)?a:[a];
 // 三人队：谁倒下谁换下一位，赢的留场；一人队：三局两胜。T 是名单，w 是已击倒对方的次数
 const newMatch=(a,b)=>{const T=[TM(a),TM(b)];return{fr:0,rd:1,ph:'intro',pt:0,tm:ROUND,fz:0,cn:-1,win:-1,T,F:[mkF(T[0][0],0),mkF(T[1][0],1)]};};
@@ -265,7 +265,7 @@ const C0=f=>CH[f.c].mv[f.m];
 const lastHit=M=>M._l??(M._l=Math.max(...M.hits.map(h=>h.t)));
 const canPo=(f,o)=>((o.s==='mv'&&o.m[0]!=='a'&&!o.ct&&o.t<=lastHit(C0(o))+2)||!!o.dm)&&!(o.s==='mv'&&o.ct)&&f.s!=='down'&&f.hp>0&&!(f.s==='mv'&&f.m==='x');
 const canGo=f=>f.s==='idle'||f.s==='run';
-const SHIELD=480,UZ=270; // 骨笼持续 8 秒；绝技的危险范围（离场地中心）
+const SHIELD=480,UZ=270; // 护盾持续 8 秒；绝技的危险范围（离场地中心）
 function start(S,f,o,m,inp){
   if(m==='a1'&&f.sh>0&&CH[f.c].mv.as)m='as';
   const M=CH[f.c].mv[m];
@@ -284,7 +284,7 @@ function start(S,f,o,m,inp){
   }
   if(m==='s1'||m==='rk')f.c1=f.m1=cdOf(f.c,0)+(m==='rk'?180:0);if(m==='s2'||m==='lk')f.c2=f.m2=cdOf(f.c,1)+(m==='lk'?180:0);
   f.lk=0;f.l2=0;f.bu=m==='s2'&&f.sh>0&&CH[f.c].mv.s3?1:0;
-  if(m==='s3'){f.c3=f.m3=cdOf(f.c,2);f.sh=SHIELD;}if(m==='sx')f.sh=0;
+  if(m==='s3'){f.c3=f.m3=cdOf(f.c,2);f.sh=SHIELD;f.sg=0;}if(m==='sx')f.sh=0;
   if(m==='x'){f.xs=0;f.xm=1;f.en=Math.max(0,f.en-beanOf(f.c));f.qk=(o.s==='hurt'||o.s==='air')&&o.inv<=0?1:0;S.fz=CINE;S.cn=f.i;ev(S,f.i+'.'+f.sr,'cine',f.i,f.ox,0,f.oz,f.f);}
   ev(S,f.i+'.'+f.sr+m,m,f.i,f.ox,0,f.oz,f.of,{ux:f.x});
 }
@@ -306,7 +306,7 @@ function act(S,f,o,inp){
   }
 }
 function hit(S,a,b,H,i){
-  // 骨笼：挡掉对手的一次技能（那次技能的所有段数都无效），绝技会直接打碎它
+  // 护盾：挡掉对手的一次技能（那次技能的所有段数都无效），绝技会直接打碎它
   if(a.m!=='p'&&a.m[0]!=='a'){
     if(b.sh>0){b.sh=0;ev(S,a.i+'.'+a.sr+'blk','block',b.i,b.x,b.y+105,b.z,b.f,{x:a.m==='x'?1:0});if(a.m!=='x'){b.sb=a.sr;a.hs=b.hs=5;return;}}
     if(a.m!=='x'&&b.sb===a.sr)return;
@@ -319,6 +319,7 @@ function hit(S,a,b,H,i){
   b.hp=Math.max(0,b.hp-d);b.cmb++;b.cdm+=d;
   // 攒豆：每次出招只算一次。单放技能 1 个；连携整套合计 2 个
   if(!a.gb&&(a.m==='s1'||a.m==='s2'||a.m==='lk'||a.m==='rk')){a.gb=1;const g=a.m[0]==='s'?1:2-a.bp,n=Math.min(beanOf(a.c),a.en+g);if(n>a.en){a.en=n;ev(S,a.i+'.'+a.sr+'e','bean',a.i,b.x,b.y+105,b.z,a.f,{n});}}
+  if(!a.sg&&(a.m==='as'||a.m==='sx')){a.sg=1;const n=Math.min(beanOf(a.c),a.en+1);if(n>a.en){a.en=n;ev(S,a.i+'.'+a.sr+'e','bean',a.i,b.x,b.y+105,b.z,a.f,{n});}} // 护盾：每开一次，第一下打中得一个豆
   const off=!arm&&b.s==='mv'&&b.m[0]!=='a'&&b.m!=='x'&&b.t>=3&&b.t<lastHit(C0(b));
   if(off){b.dm=b.m;b.dc=b.c;b.dt=b.t;b.dx=b.x;b.dz=b.z;b.dox=b.ox;b.doz=b.oz;b.dof=b.of;b.dgh=b.gh;b.dgb=b.gb;b.dbp=b.bp;b.dsr=b.sr;}
   const hs=H.hs||(H.big===1?5:0);if(hs){a.hs=hs;b.hs=hs;}

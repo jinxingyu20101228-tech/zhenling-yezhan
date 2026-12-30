@@ -68,8 +68,9 @@ globalThis.extraSprites=add=>{const s=1.7;
     // 胸核
     g.save();g.shadowColor='#ff4d9d';g.shadowBlur=26;fl(g,'M0,-96 L17,-68 L0,-36 L-17,-68Z','#ff5aa6');fl(g,'M0,-86 L8,-68 L0,-50 L-8,-68Z','#fff0f8');g.restore();g.strokeStyle='#160a30';g.lineWidth=2.6;g.stroke(P2('M0,-96 L17,-68 L0,-36 L-17,-68Z'));
   },1.5);
-  // 骨笼的一根肋：从地里长出，向内弯
-  add('rib',-44,-240,84,14,g=>{const d=P2('M-13,10 C-44,-70 -36,-170 66,-232 C76,-236 78,-230 70,-224 C4,-164 -8,-80 15,8 C8,14 -6,14 -13,10Z'),G=g.createLinearGradient(-36,0,40,0);G.addColorStop(0,'#f8f2ff');G.addColorStop(.35,'#ccb4fa');G.addColorStop(1,'#40248a');g.lineJoin='round';g.strokeStyle='#160a30';g.lineWidth=5;g.stroke(d);g.fillStyle=G;g.fill(d);ln(g,'M-18,-24 C-30,-90 -14,-164 44,-212','rgba(255,255,255,.88)',2.6);g.save();g.shadowColor='#ff4d9d';g.shadowBlur=10;ln(g,'M-4,-10 C-14,-70 -6,-130 28,-176','#ff7ab8',1.8);g.restore();},1.5);
+  // 轻轻拢住：手掌和近节指骨在人背后，前层只有指尖虚搭过来，拇指搭在胸前
+  add('cupB',-34,-80,190,80,g=>{palm(g);KN.forEach(([x,y],k)=>bone(g,x,y,[158,166,162,148][k],y*1.05,16-k*.6));},s);
+  add('cupF',-34,-80,192,96,g=>{KN.map(([x,y],k)=>[[158,166,162,148][k],y*1.05,k]).reverse().forEach(([x,y,k])=>{const w=15.5-k*.7;finger(g,[[x,y],[x-34,y+9+k]],w);peb(g,x+1,y,w*.6,w*.66);});finger(g,[[-16,0],[20,-8],[52,-3]],16.5);},s);
   // 影子的颚：铰点在 (0,0)，牙朝右
   add('jaw',-90,-300,130,20,g=>{const d='M-14,14 Q-86,-60 -60,-170 Q-40,-262 60,-290 Q34,-236 30,-180 Q24,-96 40,10Z';const G=g.createLinearGradient(-80,0,50,0);G.addColorStop(0,'#5a1040');G.addColorStop(.5,'#1a0716');G.addColorStop(1,'#050206');g.fillStyle=G;g.fill(P2(d));g.strokeStyle='#ff4d9d';g.lineWidth=3;g.stroke(P2(d));
     for(let i=0;i<8;i++){const y=-10-i*32,x=36-Math.sin(i*.42)*14+(i>6?16:0);pt(g,`M${x-6},${y+14} L${x+44-i*2},${y-2} L${x-6},${y-14}Z`,IV,`M${x-8},${y+16} L${x+48},${y-1} L${x-8},${y}Z`,IVd,2.2);}ln(g,'M-52,-60 Q-62,-140 -20,-220 M-34,-30 Q-44,-90 -32,-140','#c23a80',2.4);},s);
