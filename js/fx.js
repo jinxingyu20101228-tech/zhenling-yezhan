@@ -3,7 +3,7 @@ const hx=(s,k=1)=>[parseInt(s.slice(1,3),16)/255*k,parseInt(s.slice(3,5),16)/255
 const EC=CH.map(c=>({a:hx(c.c1,1.06),z:hx(c.c2,.92),w:hx(c.c3,1.12)}));
 const WHT=[1.12,1.12,1.12],BLK=[.03,.03,.035],rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),TAU=6.2832;
 function makeView(G,A,ST){
-  const parts=[],tls=[],V={cam:[0,-205,1],sh:0,ca:0,zb:0,bw:0,bwi:0,vt:[0,0,0,0],vk:0,fl:[1,1,1,0],sw:[],dom:null,slow:0,calm:false,q:1,punch:0,ghosts:[],dark:0};
+  const parts=[],tls=[],V={cam:[0,-205,1],sh:0,ca:0,zb:0,bw:0,bwi:0,vt:[0,0,0,0],vk:0,fl:[1,1,1,0],sw:[],dom:null,slow:0,calm:false,q:1,punch:0,ghosts:[],dark:0,me:-1};
   const mkP=(x)=>({p:null,cl:null,x,fl:0,px:x,run:0,f:1,sp:[],rot:0});let R=[mkP(-230),mkP(230),mkP(0),mkP(0)];
   // 赤旋珠的影子：同一套动作，站在场地中线的对面，染成赤影
   const isK=f=>f.s==='mv'&&f.m==='x'&&CH[f.c].id==='dart'&&f.t>14&&f.t<186,kage=f=>({...f,x:-f.x,f:-f.f,kage:1});
@@ -192,7 +192,13 @@ function makeView(G,A,ST){
     if(W){const H=ART[id].held[pn]?1:0;if(r.gk===undefined)r.gk=0;r.gk+=(H-r.gk)*k;const q=go(to,W[0],W[1],W[2]),h=go(af[1],0,30,0),a=p[12]+p[11],g=ART[id].grip*K,u=r.gk;r.sp.push(add('wp',[lerp(q[0],h[0]+Math.cos(a)*g,u),lerp(q[1],h[1]+Math.sin(a)*g,u),lerp(q[2],a+Math.PI,u)]));}else if(A[id+'wp']){const h=go(af[1],0,32,p[2]+p[3]+p[12]-p[0]+p[0]);r.sp.push(add('wp',[h[0],h[1],p[12]+p[11]]));}r.sp.push(add('ua',af[0]),add('fa',af[1]));
     r.fl=Math.max(0,r.fl-(paused?0:.17));
   }
+  // —— 分清敌我：脚下光圈、身体描边、头顶箭头。V.me 是自己那一侧，-1（标题画面）不画 ——
+  const MEC=[.12,.66,1.42],FOEC=[1.42,.17,.13],OUT8=[[1,0],[-1,0],[0,1],[0,-1],[.72,.72],[-.72,.72],[.72,-.72],[-.72,-.72]],OUT4=OUT8.slice(4),unseen=f=>{const h=f.s==='mv'&&CH[f.c].mv[f.m].hide;return f.hv||h&&f.t>=h[0]&&f.t<=h[1];};
+  const footR=(f,i)=>{if(V.me<0||unseen(f))return;const c=i===V.me?MEC:FOEC,k=CH[f.c].sc||1;G.q(1,f.x,f.z*.9+4,230*k,58*k,0,0,0,c,.55,c,1,0);G.q(3,f.x,f.z*.9+4,196*k,50*k,0,.5,i,c,1,c,.5,.87,.19,.03);};
+  const headA=(f,i,c,vw,vh)=>{if(V.me<0||unseen(f))return;const me=i===V.me,q=A[(me?'mkMe':'mkFoe')+(LANG==='ko'?'K':'')],s=(me?1.12:1)/c[2],o=cur.F[1-i],up=232*(CH[f.c].sc||1)+(f.fm>0||o.qhl>0?52:0),hx2=vw/2/c[2]-34*s;
+    const x=cl(f.x,c[0]-hx2,c[0]+hx2),y=Math.max(-f.y+f.z*.9-up-26*s+Math.sin(G.T*4+i*2)*3,c[1]-vh/2/c[2]+118/c[2]);G.q(0,x,y,q.w*s,q.h*s,0,0,0,WHT,1,WHT,0,...q.u);};
   const drawF=(f,i)=>{if(f.hv)return;const hd=f.s==='mv'&&CH[f.c].mv[f.m].hide;if(hd&&f.t>=hd[0]&&f.t<=hd[1])return;const r=R[i],blink=f.inv>0&&f.s!=='mv'&&f.s!=='dash'&&(G.T*20|0)%2?.55:1,armv=f.s==='mv'&&CH[f.c].mv[f.m].arm,ar=armv&&f.t>=armv[0]&&f.t<=armv[1],E=EC[f.c],dk=V.dom?lerp(1,.93,cl(V.dom.t/20)):1,tn=f.kage?[1.02,.5,.52]:[dk,dk,dk];
+    if(V.me>=0&&!f.kage){const c=i===V.me?MEC:FOEC,D=V.q<.7?OUT4:OUT8,w=3.8;for(const q of r.sp){if(q.length===6)for(const[dx,dy]of D)G.q(0,q[0]+dx*w,q[1]+dy*w,q[2],q[3],q[4],1,0,c,blink,c,0,...q[5]);else if(q[8]===9)G.q(14,q[1],q[2],q[3]+w*1.7,q[4]+w*1.7,q[5],0,0,c,blink,c,0,9);}}
     if(ar)for(const q of r.sp)if(q.length===6)G.q(0,q[0],q[1],q[2]*1.1,q[3]*1.1,q[4],1,0,WHT,.32,E.a,0,...q[5]);
     for(const q of r.sp){if(q.length===6)G.q(0,q[0],q[1],q[2],q[3],q[4],r.fl,0,tn,blink,r.fc||WHT,0,...q[5]);else G.q(q[0],q[1],q[2],q[3],q[4],q[5],0,0,r.fl>.3?WHT:q[6],blink,r.fl>.3?WHT:q[7],0,q[8]);}};
   const drawP=p=>{const u=p.t/p.l;let k=1;if(p.gr&&p.t<p.gr)k=1-Math.pow(1-(p.t+1)/(p.gr+1),2);k*=1+p.sg*u;let w=p.w*k,h=p.h*(p.ab?k:k);const y=p.ab?p.y+h/2:p.sy?p.y+p.sy*k:p.y;let t=0,a=p.a;if(SELF[p.ty])t=p.ho?Math.max(0,(u-p.ho)/(1-p.ho)):u;else a*=u>p.fo?1-(u-p.fo)/(1-p.fo):1;
@@ -251,12 +257,12 @@ function makeView(G,A,ST){
     for(const p of parts)if(p.L===0)drawP(p);for(const g of lays[0])g();
     for(const g of V.ghosts){const a=(1-g.t/16)*.6;for(const q of g.s)if(q.length===6)G.q(0,g.f<0?2*g.x0-q[0]+g.dx:q[0]+g.dx,q[1]+g.dy,q[2]*g.f,q[3],q[4]*g.f,1,0,WHT,a,g.c,0,...q[5]);}
     for(const h of held){const q=A.paper,k=h.t<4?.7+h.t*.1:1.08,sh=h.t>4?Math.sin(h.t*1.7)*4:0;G.q(0,h.x+sh,-100*k+h.z*.9,q.w*k*h.f,q.h*k,sh*.012,h.t<4?.7:h.t>18?(h.t-18)/14:0,0,[1,1,1],1,h.t>18?h.E.a:WHT,0,...q.u);}
-    const o=S.F[0].z<=S.F[1].z?[0,1]:[1,0];if(S.F[o[0]].s==='mv'&&S.F[o[1]].s!=='mv'&&Math.abs(S.F[0].z-S.F[1].z)<8)o.reverse();for(const i of o)if(isK(S.F[i])){const k=kage(S.F[i]);G.q(1,k.x,k.z*.9+3,150,30,0,0,0,[0,0,0],.6,BLK,0,0);drawF(k,i+2);}for(const i of o)drawF(S.F[i],i);
+    const o=S.F[0].z<=S.F[1].z?[0,1]:[1,0];if(S.F[o[0]].s==='mv'&&S.F[o[1]].s!=='mv'&&Math.abs(S.F[0].z-S.F[1].z)<8)o.reverse();for(const i of o)if(isK(S.F[i])){const k=kage(S.F[i]);G.q(1,k.x,k.z*.9+3,150,30,0,0,0,[0,0,0],.6,BLK,0,0);drawF(k,i+2);}for(const i of o)footR(S.F[i],i);for(const i of o)drawF(S.F[i],i);
     for(const p of parts)if(p.L===1)drawP(p);for(const g of lays[1])g();
     }if(V.zb>.4&&!hid){G.flush(A.tex);G.cam=[0,0,1];G.q(22,0,0,vw,vh,0,0,1,WHT,Math.min(.5,V.zb*.3),WHT,1,.45);G.flush(A.tex,[0,0,1]);G.cam=c;}
     G.flush(A.tex);
     const sw=new Float32Array(16);V.sw.forEach((s,i)=>{sw[i*4]=(s.x-c[0])*c[2]/vh*2;sw[i*4+1]=-(s.y-c[1])*c[2]/vh*2;sw[i*4+2]=s.r;sw[i*4+3]=s.s*Math.max(0,1-s.r/1.6);});
     G.end({vt:[(V.vt[0]-c[0])*c[2]/vh*2,-(V.vt[1]-c[1])*c[2]/vh*2,V.vt[2],V.vt[3]],sw,ca:V.calm?0:V.ca,zb:V.calm?0:V.zb,bw:V.bw>0?1:0,inv:V.bwi,fl:V.fl});
-    if(lays[2].length&&!V.bw){G.gl.enable(G.gl.BLEND);for(const g of lays[2])g();G.flush(A.tex,c);}};
+    if((lays[2].length||V.me>=0&&!(S.fz>0))&&!V.bw){G.gl.enable(G.gl.BLEND);for(const g of lays[2])g();if(!(S.fz>0))for(const i of[1-V.me,V.me])if(S.F[i])headA(S.F[i],i,c,vw,vh);G.flush(A.tex,c);}};
   V.parts=parts;return V;
 }
