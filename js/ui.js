@@ -127,7 +127,7 @@ const draw=art=>{const c=CH[look],w=link?0:who,t=team[w],nA=Object.keys(c.mv).fi
 let CUT={};const bar=(i,c)=>{const e=$('.p'+i);cur.c[i]=c;e.classList.toggle('me',i===cur.me);e.style.setProperty('--k',CH[c].c1);put(e.querySelector('.pic'),pic(c,260));gem(e.querySelector('.bn'),c,'g'+i);e._g=[...e.querySelectorAll('.bn svg')];e._en=-1;e.querySelector('b').textContent=T(CH[c].n)+(i===cur.me?T('（你）'):'');
   const left=S.T[i].length>1?S.T[i].slice(S.F[1-i].w+1):[],rs=e.querySelector('.rs');rs.replaceChildren(...left.map(q=>{const d=document.createElement('i');d.style.setProperty('--k',CH[q].c1);d.append(pic(q,150));return d;}));
   if(i===cur.me){const m=CH[c];$('#btns').style.setProperty('--k',m.c1);$('.k-x b').textContent=T(m.gl[3]);$('.k-3').hidden=!m.mv.s3;cur.n3=cur.g3=null;cur.g1=cur.g2='';cur.n1=cur.n2=null;}};
-// —— 每局结束的奥义图：赢的角色专属；对手来自另一种世界时是彩蛋。开局时在后台先画好，免得当场卡顿 ——
+// —— 奥义图：用大招击败对手才有。赢的角色专属；对手来自另一种世界时是彩蛋。开局时在后台先画好，免得当场卡顿 ——
 let FINS={},finQ=0;const finK=(w,l)=>Splash.eggKey(w,l)?w+'|'+l:''+w;
 const finMake=(w,l)=>{const k=finK(w,l);if(!FINS[k])FINS[k]=Splash.back(w,l,matchMedia('(pointer:coarse)').matches?.85:1);if(!Splash.eggKey(w,l))Splash.hero(w,!matchMedia('(pointer:coarse)').matches);return FINS[k];};
 const finPrep=()=>{const q=++finQ,[a,b]=S.F.map(f=>CH[f.c].mv.x.tf?[f.c,CH[f.c].mv.x.tf]:[f.c]),J=[];for(const x of a)for(const y of b)J.push([x,y],[y,x]);const need=new Set(J.map(([w,l])=>finK(w,l)));for(const k in FINS)if(!need.has(k))delete FINS[k];const go=()=>{if(q!==finQ||mode!=='fight'||!J.length)return;const[w,l]=J.shift();try{finMake(w,l);}catch(e){console.warn(e);}setTimeout(go,90);};setTimeout(go,260);};
@@ -174,7 +174,7 @@ const hud=()=>{S.F.forEach((f,i)=>{if(cur.c[i]!==f.c){const tf=CH[cur.c[i]]&&CH[
   if(cur.ask){cur.ask=0;if(!go&&S.ph==='fight'&&f.eg>0)tip(!full?T('逃脱条还没满')+' '+Math.floor(f.eg/EG*100)+'%':T(o.s==='mv'&&o.ct?'被绝技打中了，逃不掉':'对手出招或者自己挨打时才能逃脱'));}
   const ph=S.ph+S.rd+(S.pt>55?1:0);if(cur.ph!==ph){cur.ph=ph;if(S.ph==='intro'&&S.pt<=55)msg(S.T[0].length>1&&S.rd>1?CH[S.F[S.win===2?cur.me:1-S.win].c].n:S.T[0].length>1?'车轮战':['第一局','第二局','决胜局'][Math.min(2,S.rd-1)]),S.T[0].length<2&&tip(S.rd>1?T('三局两胜')+'  '+S.F[cur.me].w+T(' 比 ')+S.F[1-cur.me].w:T('三局两胜，先赢两局'));else if(S.ph==='intro')setTimeout(()=>mode==='fight'&&msg('开战'),350);}
   if(link&&rb){$('#netm').textContent=!link.online?T('连接中断，正在重连……'):link.away?T('对手掉线，正在等待重连……'):rb.stall>20?T('等待对手的网络……'):'';}
-  if(S.ph==='ko'&&S.pt>=46&&S.win<2&&cur.fin!==S.rd){cur.fin=S.rd;finShow();}else if(cur.fs&&(S.ph==='intro'||S.ph==='fight'||S.ph==='over'&&S.pt>14))finHide();
+  if(S.ph==='ko'&&S.pt>=46&&S.xk&&cur.fin!==S.rd){cur.fin=S.rd;finShow();}else if(cur.fs&&(S.ph==='intro'||S.ph==='fight'||S.ph==='over'&&S.pt>14))finHide();
   if(S.ph==='over'&&S.pt>20&&!overAt){overAt=1;const a=S.F[0].w,d=S.F[1].w,m=cur.me?d:a,o=cur.me?a:d;$('#over h2').textContent=T(m===o?'平手':m>o?'胜':'败');$('#over .mid p').textContent=T(cur.me?'对手':'我方')+' '+a+T(' 比 ')+d+' '+T(cur.me?'我方':'对手');$('#o-sel').hidden=!!link;show('over');Snd.music(false);}};
 // —— 主循环 ——
 let last=0,acc=0,slowAcc=0,ft=16,fc=0;const frame=t=>{requestAnimationFrame(frame);const dt=Math.min(100,t-last);last=t;if(mode==='load')return;

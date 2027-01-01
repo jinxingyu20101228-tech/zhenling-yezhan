@@ -1,4 +1,4 @@
-// 奥义图：每一小局结束时，赢的角色弹出自己的专属画面；对手来自另一种世界时，换成彩蛋画面。全部用代码画
+// 奥义图：用大招击败对手时，赢的角色弹出自己的专属画面；对手来自另一种世界时，换成彩蛋画面。全部用代码画
 const Splash=(()=>{
 const W=1600,H=900,TAU7=Math.PI*2;let J=null,AT=null;
 const load=A=>{AT=A;if(J)return;J={};extraSprites((k,l,t,r,b,fn)=>J[k]=fn);};

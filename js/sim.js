@@ -380,10 +380,10 @@ const FW=52,MOON=600;
 const BEASTS={ar:0,iv:0,hl:0,vn:0,vq:0,vd:0,vk:0};for(const k of[4,5,6,7,8,9,10])Object.assign(BEASTS,{['zt'+k]:0,['zx'+k]:0,['zz'+k]:0,['zd'+k]:1,['zh'+k]:0});
 // 开局两人相距 760：骸骨擒最远能抓到的距离再加一半，谁都不能一上来就起手
 const mkF=(c,i,wins)=>({c,i,x:i?380:-380,y:0,z:25,vx:0,vy:0,vz:0,f:i?-1:1,hp:CH[c].hp,en:wins?.en??1,gb:0,bp:0,s:'idle',t:0,m:'',ox:0,oz:0,of:1,gh:0,ct:0,sr:0,qk:0,
-  c1:0,c2:0,m1:1,m2:1,wk:0,eg:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lc:0,lcx:0,lcz:0,ir:0,irx:0,irz:0,fm:0,ft:0,fs:-1,...DARTS,ni:0,nh:0,rs:0,ddx:0,ddz:0,lp:0,lx:0,lz:0,...NOTES,...FOXY,...BEASTS,sn:0,zb:0,zc:0,lf:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
+  c1:0,c2:0,m1:1,m2:1,wk:0,eg:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lc:0,lcx:0,lcz:0,ir:0,irx:0,irz:0,fm:0,ft:0,fs:-1,...DARTS,ni:0,nh:0,rs:0,ddx:0,ddz:0,lp:0,lx:0,lz:0,...NOTES,...FOXY,...BEASTS,xk:0,sn:0,zb:0,zc:0,lf:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
 const TM=a=>Array.isArray(a)?a:[a];
 // 三人队：谁倒下谁换下一位，赢的留场；一人队：三局两胜。T 是名单，w 是已击倒对方的次数
-const newMatch=(a,b,za,zb)=>{const T=[TM(a),TM(b)];return{Z:[za||[],zb||[]],fr:0,rd:1,ph:'intro',pt:0,tm:ROUND,fz:0,cn:-1,win:-1,T,F:[mkF(T[0][0],0),mkF(T[1][0],1)]};};
+const newMatch=(a,b,za,zb)=>{const T=[TM(a),TM(b)];return{Z:[za||[],zb||[]],fr:0,rd:1,ph:'intro',pt:0,tm:ROUND,fz:0,cn:-1,win:-1,xk:0,T,F:[mkF(T[0][0],0),mkF(T[1][0],1)]};};
 const need=S=>S.T[0].length>1?S.T[0].length:2;
 const clone=S=>({...S,F:[{...S.F[0]},{...S.F[1]}]});
 
@@ -469,7 +469,7 @@ function hit(S,a,b,H,i){
   if(a.m==='x'&&C0(a).fix){const all=Math.ceil((CH[b.c].hp*C0(a).fix+(C0(a).add||0))*Math.max(.4,a.xm));d=H.big===3?all-a.xs:Math.min(H.d,all-a.xs);a.xs+=d;} // 固定伤害：整招合计扣掉对手血量上限的一定比例；中途才被卷进去的，按剩下的时间折算
   if(H.ex)d=H.d; // 斩命符不受连招递减
   if(H.dot){d=Math.min(d,b.hp-1);dealt(a,b,d);if(H.heal&&a.hp>0)a.hp=Math.min(CH[a.c].hp,a.hp+H.heal);if(d>0){b.hp-=d;b.cdm+=d;ev(S,a.i+'.'+a.sr+'h'+i,'dot',a.i,b.x,b.y+105,b.z,a.of,{d});}return;} // 灼烧：只掉血，不打断
-  b.hp=Math.max(0,b.hp-d);b.cmb++;b.cdm+=d;dealt(a,b,d);
+  b.hp=Math.max(0,b.hp-d);if(b.hp<=0)b.xk=a.m==='x'?1:0;b.cmb++;b.cdm+=d;dealt(a,b,d);
   // 霜印：霍凛的技能和普攻收尾各留一层，每次出招只算一次；满三层立刻冰封并爆开
   let brk=0;if(CH[a.c].id==='frost'&&a.fs!==a.sr&&a.m!=='x'&&a.m!=='p'&&(a.m[0]!=='a'||C0(a).nl)){a.fs=a.sr;b.fm++;b.ft=480;if(b.fm>=3){b.fm=0;brk=1;{const q=Math.min(b.hp,40);b.hp-=q;b.cdm+=q;dealt(a,b,q);}ev(S,a.i+'.'+a.sr+'fb','fbreak',a.i,b.x,b.y+105,b.z,a.of);}}
   // 攒豆：每次出招只算一次。单放技能 1 个；连携整套合计 2 个
@@ -786,11 +786,11 @@ function step(S,a,b){
     S.tm--;
     if(p.hp<=0||q.hp<=0||S.tm<=0){
       const u=p.hp/CH[p.c].hp,v=q.hp/CH[q.c].hp;S.win=u===v?2:u>v?0:1;
-      S.ph='ko';S.pt=0;if(S.win<2)S.F[S.win].w++;else{p.w++;q.w++;}
+      S.xk=S.win<2&&S.F[1-S.win].hp<=0?S.F[1-S.win].xk:0;S.ph='ko';S.pt=0;if(S.win<2)S.F[S.win].w++;else{p.w++;q.w++;}
       ev(S,'ko','ko',S.win,0,0,0,1,{to:S.tm<=0?1:0});
     }
   }else if(S.ph==='ko'){
-    if(++S.pt>=(S.T[0].length>1?250:276)){ // 留出时间看奥义图
+    if(++S.pt>=(S.T[0].length>1?150:190)+(S.xk?(S.T[0].length>1?100:86):0)){ // 用大招击败的，多留些时间看奥义图
       const N=need(S),relay=S.T[0].length>1;
       if(p.w>=N||q.w>=N){S.ph='over';S.pt=0;}
       else{
