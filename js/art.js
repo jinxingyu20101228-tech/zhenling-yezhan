@@ -200,7 +200,7 @@ const SK={hip:98,neck:-55,sho:-49,arm:31,leg:45,shin:47};
 function buildAtlas(G){
   const S=2.4,W=2560,Hh=4096,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d');let x=2,y=2,rh=0;const A={};
   const jobs=[],add=(k,l,t,r,b,fn,s=S)=>jobs.push([k,l,t,r,b,fn,s,LW]);
-  const pack=()=>{jobs.sort((a,b)=>(b[4]-b[2])*b[6]-(a[4]-a[2])*a[6]);for(const[k,l,t,r,b,fn,s,lw]of jobs){LW=lw;const w=Math.ceil((r-l)*s),h=Math.ceil((b-t)*s);if(x+w>W-2){x=2;y+=rh+3;rh=0;}g.save();g.translate(x-l*s,y-t*s);g.scale(s,s);fn(g);g.restore();
+  const pack=()=>{jobs.sort((a,b)=>(b[4]-b[2])*b[6]-(a[4]-a[2])*a[6]);for(const[k,l,t,r,b,fn,s,lw]of jobs){LW=lw;const w=Math.ceil((r-l)*s),h=Math.ceil((b-t)*s);if(x+w>W-2){x=2;y+=rh+3;rh=0;}g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x-l*s,y-t*s);g.scale(s,s);fn(g);g.restore();
     A[k]={u:[x/W,y/Hh,(x+w)/W,(y+h)/Hh],w:r-l,h:b-t,cx:(l+r)/2,cy:(t+b)/2};x+=w+3;rh=Math.max(rh,h);}};
   for(const id in ART){const a=ART[id];LW=2.2;
     add(id+'head',-34,-48,28,44,a.head);add(id+'torso',-38,-68,36,10,a.torso);
