@@ -238,10 +238,10 @@ function drawRig(g,c,pose,scale,x,y,fl2){
       const sh=new Path2D();P.forEach((q,i)=>i?sh.lineTo(q[0]-q[2]*.1,q[1]):sh.moveTo(q[0]-q[2]*.1,q[1]));sh.lineTo(e[0]-60,e[1]+20);sh.lineTo(s.x-60,s.y);sh.closePath();pt(g,pa,s.c,sh,s.s);
       g.restore();}};
   const J=(px,py,r,fn)=>{g.save();g.translate(px,py);g.rotate(r);fn();g.restore();};
-  const arm=(sx,u,f,wp)=>J(sx,SK.sho,-u,()=>{a.ua(g);J(0,SK.arm,-f,()=>{if(wp&&a.wp)J(0,32,u+f+p[12]-p[0],()=>a.wp(g));a.fa(g);});});
+  const arm=(sx,u,f,wp)=>J(sx,SK.sho,-u,()=>{a.ua(g);J(0,SK.arm,-f,()=>{if(wp&&a.wp&&!a.mount)J(0,32,u+f+p[12]-p[0],()=>a.wp(g));a.fa(g);});});
   const leg=(sx,u,f)=>J(sx,-2,-u,()=>{a.th(g);J(0,SK.leg,-f,()=>a.sh(g));});
   g.save();g.rotate(p[0]*.55);arm(-9*b,p[4],p[5]);J(0,SK.neck,0,()=>cloth('neck',true));J(0,SK.neck-20,p[1]*.6,()=>cloth('head',true));g.restore();cloth('hip',true);leg(-6*b,p[8],p[9]);leg(5*b,p[6],p[7]);
-  g.save();g.rotate(p[0]);a.torso(g);g.restore();cloth('hip',false);g.save();g.rotate(p[0]);J(2,SK.neck-20,p[1],()=>a.head(g));arm(8*b,p[2],p[3],1);g.restore();g.restore();LW=2.2;
+  g.save();g.rotate(p[0]);a.torso(g);g.restore();cloth('hip',false);g.save();g.rotate(p[0]);J(2,SK.neck-20,p[1],()=>a.head(g));if(a.mount){if(a.held[pose])J(8*b,SK.sho,-p[2],()=>J(0,SK.arm,-p[3],()=>J(0,30,p[2]+p[3]+p[12]-p[0]+Math.PI,()=>{g.translate(-a.grip,0);a.wp(g);})));else J(a.mount[0],a.mount[1],a.mount[2],()=>a.wp(g));}arm(8*b,p[2],p[3],1);g.restore();g.restore();LW=2.2;
 }
 
 // 对战场景：旧城天台，古楼、现代楼群与未来塔架挤在同一片月色下

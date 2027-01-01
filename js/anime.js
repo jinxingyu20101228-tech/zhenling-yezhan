@@ -228,7 +228,7 @@ const POSE={fire:{r:.045,x:.5},water:{r:-.085,x:.51},metal:{r:-.02,x:.53},wood:{
 function portrait(c,w=720,H=820,o={}){const id=CH[c].id,mk=(a=w,b=H)=>{const q=document.createElement('canvas');q.width=a;q.height=b;return q;},po=POSE[id];const out=mk(),g=out.getContext('2d'),s=(o.s||1.28)*w/720,L=mk(),q=L.getContext('2d');KW=1;
   const set=k=>k.setTransform(s,0,0,s,w*(o.x??po.x),H*(o.y??.385));set(g);
   // 身后元素光
-  const A0=g.createRadialGradient(0,40,30,0,40,360);A0.addColorStop(0,CH[c].c1+'cc');A0.addColorStop(.55,CH[c].c1+'44');A0.addColorStop(1,CH[c].c1+'00');g.fillStyle=A0;g.fillRect(-400,-400,800,900);BUST[id].back(g);set(q);
+  if(!o.cut){const A0=g.createRadialGradient(0,40,30,0,40,360);A0.addColorStop(0,CH[c].c1+'cc');A0.addColorStop(.55,CH[c].c1+'44');A0.addColorStop(1,CH[c].c1+'00');g.fillStyle=A0;g.fillRect(-400,-400,800,900);BUST[id].back(g);}set(q);
   const fem=FEM.has(id),M=!fem&&id!=='earth'&&id!=='demon',body=()=>{q.save();q.translate(0,fem?-30:-12);if(fem)q.scale(.86,.96);if(M)q.scale(.95,.98);BUST[id].front(q);DET[id](q);q.restore();};
   const hd=()=>{q.save();q.translate(0,150);q.rotate(po.r);q.translate(0,-150);HEAD[id](q);q.restore();};hd();body();q.save();q.beginPath();q.rect(-400,-500,800,fem?614:634);q.clip();hd();q.restore();
   // 头在胸口的投影
@@ -238,6 +238,6 @@ function portrait(c,w=720,H=820,o={}){const id=CH[c].id,mk=(a=w,b=H)=>{const q=d
   // 柔光：只作用在人物内部，不产生外沿暗晕
   const B=mk(),bq=B.getContext('2d'),a=mk(w>>3,H>>3),A=a.getContext('2d');A.fillStyle='#000';A.fillRect(0,0,w,H);A.drawImage(L,0,0,w>>3,H>>3);A.globalCompositeOperation='multiply';A.drawImage(a,0,0);const b=mk(w>>5,H>>5);b.getContext('2d').drawImage(a,0,0,w>>5,H>>5);bq.drawImage(L,0,0);bq.globalCompositeOperation='screen';bq.imageSmoothingQuality='high';bq.globalAlpha=.26;bq.drawImage(b,0,0,w,H);bq.globalAlpha=1;bq.globalCompositeOperation='destination-in';bq.drawImage(L,0,0);
   const R=mk(),r=R.getContext('2d');r.drawImage(L,0,0);r.globalCompositeOperation='destination-out';r.drawImage(L,3.4*s,2.8*s);r.globalCompositeOperation='source-in';r.fillStyle=rim[id];r.fillRect(0,0,w,H);
-  g.setTransform(1,0,0,1,0,0);g.drawImage(B,0,0);g.drawImage(R,0,0);set(g);FORE[id](g,rng(41+c*7));return out;}
+  g.setTransform(1,0,0,1,0,0);g.drawImage(B,0,0);g.drawImage(R,0,0);set(g);if(!o.cut)FORE[id](g,rng(41+c*7));return out;}
 const FEM=new Set(['water','wood','ink']);
 const HK=.172,asHead=id=>{ART[id].head=g=>{const o=KW;KW=3;g.save();g.translate(-1,0);g.scale(HK,HK);g.beginPath();g.rect(-400,-400,800,556);if(!FEM.has(id))g.clip();else{g.rect(-400,150,330,300);g.rect(66,150,330,300);g.clip();}HEAD[id](g);g.restore();KW=o;};};for(const id in HEAD)asHead(id);

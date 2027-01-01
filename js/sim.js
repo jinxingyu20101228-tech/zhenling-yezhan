@@ -775,7 +775,7 @@ function step(S,a,b){
       ev(S,'ko','ko',S.win,0,0,0,1,{to:S.tm<=0?1:0});
     }
   }else if(S.ph==='ko'){
-    if(++S.pt>=(S.T[0].length>1?150:190)){
+    if(++S.pt>=(S.T[0].length>1?250:276)){ // 留出时间看奥义图
       const N=need(S),relay=S.T[0].length>1;
       if(p.w>=N||q.w>=N){S.ph='over';S.pt=0;}
       else{

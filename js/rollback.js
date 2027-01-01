@@ -1,6 +1,6 @@
 // 回滚：本机输入延后 DLY 帧生效，对手输入先按“保持方向”预测，收到后若不同则回到那一帧重算
 // 规则版本：双方网页版本不同会算出不同结果，进房时先核对
-const VER=11;
+const VER=12;
 const MAXR=22,DIR=15;
 function makeRB(a,b,me,link,k,za,zb){const DLY=3;
   const S0=newMatch(a,b,za,zb),hist=[clone(S0)],mine={},theirs={},used={};let S=S0,fr=0,last=-1,ack=-1,adv=0,radv=0,rfr=0,rat=0,stall=0,hold=0;for(let i=0;i<DLY;i++)mine[i]=0;
