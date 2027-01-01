@@ -204,7 +204,7 @@ function makeView(G,A,ST){
     for(const q of r.sp){if(q.length===6)G.q(0,q[0],q[1],q[2],q[3],q[4],r.fl,0,tn,blink,r.fc||WHT,0,...q[5]);else G.q(q[0],q[1],q[2],q[3],q[4],q[5],0,0,r.fl>.3?WHT:q[6],blink,r.fl>.3?WHT:q[7],0,q[8]);}};
   const drawP=p=>{const u=p.t/p.l;let k=1;if(p.gr&&p.t<p.gr)k=1-Math.pow(1-(p.t+1)/(p.gr+1),2);k*=1+p.sg*u;let w=p.w*k,h=p.h*(p.ab?k:k);const y=p.ab?p.y+h/2:p.sy?p.y+p.sy*k:p.y;let t=0,a=p.a;if(SELF[p.ty])t=p.ho?Math.max(0,(u-p.ho)/(1-p.ho)):u;else a*=u>p.fo?1-(u-p.fo)/(1-p.fo):1;
     if(p.ty===10&&p.sy){w=p.w*k;}G.q(p.ty,p.x,-y+p.z*.9,w,h,p.al?-Math.atan2(p.vy,p.vx):p.r,t,p.s,p.c,a,p.d,p.ad,p.p[0],p.p[1],p.p[2],p.p[3]);};
-  V.reset=()=>{held.length=0;later=[];V.vt=[0,0,0,0];parts.length=tls.length=0;V.dom=null;V.ghosts.length=0;R=[mkP(-230),mkP(230),mkP(0),mkP(0)];};
+  V.reset=()=>{V.cut=1;held.length=0;later=[];V.vt=[0,0,0,0];parts.length=tls.length=0;V.dom=null;V.ghosts.length=0;R=[mkP(-230),mkP(230),mkP(0),mkP(0)];};
   V.event=(e,S)=>{cur=S;const E=EC[S.F[e.p]?.c??0];
     if(e.n==='hit'){const v=S.F[1-e.p],r=R[1-e.p],x=e.x+rnd(-14,14),y=e.y+rnd(-16,16),z=e.z+3,b=e.big;r.fl=e.arm?.4:e.d<20?.45:.9;r.fc=e.arm?EC[v.c].a:WHT;
       if(!e.arm)for(const T of tls)if(T.p===1-e.p&&T.n!=='x'&&T.n!=='pas'){if(e.off&&T.n[0]!=='a'){if(!T.fz)T.fz={...v};}else if(!T.fz)T.dur=Math.min(T.dur,T.t+4);}
@@ -212,6 +212,7 @@ function makeView(G,A,ST){
     else if(e.n==='clash'){const G2=EC[S.F[1].c],x=e.x,y=e.y,z=e.z+4;for(const r of[.7,-.7,0])P(2,x,y,z,{w:r?300:420,h:r?20:12,r,c:WHT,d:r>0?E.a:G2.a,l:12});P(3,x,y,z,{w:170,sg:1.4,c:WHT,d:E.a,l:16,p:[.84,.13,.15]});sparks(x,y,z,16,E,17);sparks(x,y,z,16,G2,17);glow(x,y,z,240,E.a,10,.7);gring(x,e.z,220,G2,16);shock(x,y,z,.9,.05);shake(9);V.ca=Math.max(V.ca,1.4);dust(x-60,e.z,2,46);dust(x+60,e.z,2,46);}
     else if(e.n==='clashwin'){boom(e.x,e.y,e.z+3,190,E);P(2,e.x,e.y,e.z+4,{w:620,h:34,c:E.w,d:E.a,l:16});impact(2);shake(13);}
     else if(e.n==='dash'){gring(e.x,e.z,130,E,16);dust(e.x,e.z,3,46);for(let i=0;i<3;i++)P(2,e.x-e.f*20,50+i*48,e.z,{w:190*e.f,h:9,vx:e.f*9,c:WHT,d:E.a,l:12});for(const k of[1,4,7,10])later.push([k,()=>addGhost(e.p,0,0,E.a,0)]);}
+    else if(e.n==='chase'){if(e.d>120){dust(e.x,e.z,3,50);for(let i=0;i<3;i++)P(2,e.x+e.f*40,60+i*44,e.z-2,{w:170*e.f,h:8,vx:e.f*16,c:WHT,d:E.a,l:10,L:0});for(const k of[1,3,5])later.push([k,()=>addGhost(e.p,0,0,E.a,0)]);}}
     else if(e.n==='burst'){glow(e.x,110,e.z,360,E.a,16,1);puff(9,e.x,100,e.z,10,120,{a:E.a,z:E.z},8,{ad:0});ring(e.x,110,e.z,280,E,22);sparks(e.x,110,e.z,22,E,19);shock(e.x,110,e.z,1);shake(7);held.push({x:e.x,z:e.z,f:e.f,t:0,E});}
     else if(e.n==='burst2'){for(let i=0;i<4;i++)later.push([1+i*3,()=>addGhost(e.p,0,0,E.a,0)]);sigil(e.x,4,e.z,240,E,30,{h:62,L:0});glow(e.x,110,e.z,260,E.a,12,.9);gring(e.x,e.z,260,E);sparks(e.x,110,e.z,12,E,12);}
     else if(e.n==='tp'){const X=e.x2;bolt(e.x,110,X,110,e.z,E,11,17);bolt(e.x,70,X,150,e.z,E,6,13);P(2,(e.x+X)/2,110,e.z,{w:Math.abs(X-e.x)+140,h:46,c:E.w,d:E.a,l:14});const n=5;for(let i=0;i<n;i++)addGhost(e.p,lerp(e.x,X,i/n),0.001,E.a,0);glow(X,110,e.z,260,E.a,12);shake(6);}
@@ -242,16 +243,21 @@ function makeView(G,A,ST){
     V.sh*=.87;if(!frozen){if(V.vk)V.vk=0;else{V.vt[2]*=.8;V.vt[3]*=.8;if(Math.abs(V.vt[2])<.02)V.vt[2]=0;}}V.ca*=.88;V.zb*=.85;V.fl[3]*=.84;if(V.bw>0&&!frozen)V.bw--;
     const[a,b]=S.F.map((f,i)=>{if(!V.gone(f)){R[i].seen=f.x;return f;}return{...f,x:R[i].seen??f.x,y:0,z:25};}),cineF=frozen&&S.cn>=0?S.F[S.cn]:null,d=Math.abs(a.x-b.x),dom=V.dom&&V.dom.t<V.dom.dur;let mx=(a.x+b.x)/2,z=cl(G.VW/(d+660),.74,1.2);if(dom){mx=lerp(mx,V.dom.x,1);z=Math.min(z,V.dom.e===9||V.dom.e>10?.86:V.dom.e===10?.84:.94);}if(cineF){mx=cineF.x;z=1.75;}
     const lim=EDGE+230-G.VW/2/z;mx=lim>0?cl(mx,-lim,lim):0;const top=Math.max(a.y,b.y),dz=Math.max(0,(a.z+b.z)/2-25)*.62,cy=(cineF?-120+cineF.z*.9:dz)+(cineF?0:1)*(-205/z-Math.max(0,top-170)*.45-(z-1)*20);
-    V.cam[0]+=(mx-V.cam[0])*(cineF?.2:.1);V.cam[1]+=(cy-V.cam[1])*.1;V.cam[2]+=(z-V.cam[2])*(cineF?.16:.075);
+    if(V.me>=0){ // 对战时镜头锁在自己身上，人一直在画面正中间；远近固定，放大招、走到场地尽头也不变
+      const X=S.F[V.me].x,q=cl(G.VW/VIEW,.6,1.05);if(V.cut||V.cam[2]!==q){V.cam=[X,0,q];V.cut=0;}V.cam[0]+=(X-V.cam[0])*.3;V.cam[1]=-215/q+10;
+    }else{V.cam[0]+=(mx-V.cam[0])*.1;V.cam[1]+=(cy-V.cam[1])*.1;V.cam[2]+=(z-V.cam[2])*.075;} // 标题画面：跟着两个人的中间
   };
+  const VIEW=1600; // 画面左右能看到多宽的场地
   const plane=(t,x,y,w,h)=>{G.q(0,x,y,w,h,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(t);};
   V.draw=S=>{cur=S;G.begin();const sx=rnd(-V.sh,V.sh),sy=rnd(-V.sh,V.sh)*.7,c=[V.cam[0]+sx,V.cam[1]+sy,V.cam[2]],vw=G.VW,vh=G.VH;const dm=V.dom,full=dm&&dm.t>26&&dm.t<dm.dur;
     if(!full){const z=c[2],pz=k=>1+(z-1)*k;G.cam=[0,0,1];
       G.flush(ST.sky.t,[0,0,1]);G.q(0,-c[0]*.05,-40+(-205-c[1])*.06,vw*1.16,vw*1.16*.5625,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.sky.t,[0,0,1]);
       const gy=(0-c[1])*z;const hz=(-62-c[1])*z;
-      G.q(0,-c[0]*.22,hz-250*pz(.3)+6,1900*pz(.3),575*pz(.3),0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.far.t,[0,0,1]);
-      G.q(0,-c[0]*.55*z,hz-215*pz(.6)+16,2300*pz(.6),629*pz(.6)*.82,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.near.t,[0,0,1]);
-      G.q(0,0,-62+232,2500,464,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.floor.t,c);}
+      G.q(0,-c[0]*.22,hz-250*pz(.3)+6,2200*pz(.3),575*pz(.3),0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.far.t,[0,0,1]);
+      G.q(0,-c[0]*.55*z,hz-215*pz(.6)+16,2900*pz(.6),629*pz(.6)*.82,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.near.t,[0,0,1]);
+      {const fh=Math.max(464,c[1]+vh/2/z+62+30);G.q(0,0,-62+fh/2,3600,fh,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);}G.flush(ST.floor.t,c);
+      // 场地外面渐渐变暗，看得出走到头了
+      if(Math.abs(c[0])+vw/2/c[2]>EDGE+60){G.cam=c;for(const k of[-1,1])for(const w of[820,640])G.q(1,k*(EDGE+60+w),c[1],w*2,vh*9/c[2],0,0,0,[.01,.025,.03],1,BLK,0,0);G.flush(A.tex,c);}}
     if(dm){const u=cl(dm.t/26),r=dm.t<26?u*u*3.4:9,al=dm.t>dm.dur?1-(dm.t-dm.dur)/20:1;const X=(dm.x-c[0])*c[2]/vh*2,Y=-(-110-c[1])*c[2]/vh*2;if(al>0)G.domain(dm.e,X,Y,r,al,c[0]/vh,dm.e===9||dm.e===13||dm.e===16?V.dk||0:1);}
     G.cam=c;const hid=dm&&dm.e===9&&dm.t>24&&!V.dk; // 巨眼睁开时全黑，只留眼睛
     if(!hid){for(const f of S.F){if(f.hv||V.gone(f))continue;const k=(CH[f.c].sc||1)*cl(1-f.y/420,.3,1);G.q(1,f.x,f.z*.9+3,150*k,30*k,0,0,0,[0,0,0],f.iv>0?.3:.75,BLK,0,0);}

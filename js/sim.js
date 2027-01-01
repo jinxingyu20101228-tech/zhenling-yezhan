@@ -361,7 +361,7 @@ const SEL=CH.map((c,i)=>i).filter(i=>!CH[i].hid),NSEL=SEL.length,beanOf=c=>CH[c]
 // 技能冷却（秒）：[技能一, 技能二]。位移、短手的快一些，控制强、范围大的慢一些；打出连携时再加 3 秒
 const CDS={fire:[9,12],water:[10,13],metal:[9,12],wood:[11,13],volt:[8,12],earth:[11,14],wind:[10,12],ink:[10,13],ghost:[8,11,14],void:[9,12,18],demon:[10,13],hole:[10,13],meteor:[10,14],dark:[10,12],light:[8,13],blood:[11,14],time:[12,14],star:[9,13,13],frost:[11,14,15],dart:[12,14,10],song:[11,13,11],fox:[12,10,30]};
 const cdOf=(c,k)=>CDS[CH[c].id][k]*60;
-const WAKE=1800,DOWN=14,EG=1000; // 逃脱条满格
+const WAKE=1800,DOWN=14,ESC=900; // 逃脱（纸符替身）：15 秒一次，每次花一颗豆
 const CINE=78,ROUND=90*60;
 let EV=[];               // 视图层每帧取走的事件
 const ev=(S,k,n,p,x,y,z,f,e)=>EV.push({fr:S.fr,k:S.rd+':'+k,n,p,x,y,z,f,...e});
@@ -380,7 +380,7 @@ const FW=52,MOON=600;
 const BEASTS={ar:0,iv:0,hl:0,vn:0,vq:0,vd:0,vk:0};for(const k of[4,5,6,7,8,9,10])Object.assign(BEASTS,{['zt'+k]:0,['zx'+k]:0,['zz'+k]:0,['zd'+k]:1,['zh'+k]:0});
 // 开局两人相距 760：骸骨擒最远能抓到的距离再加一半，谁都不能一上来就起手
 const mkF=(c,i,wins)=>({c,i,x:i?380:-380,y:0,z:25,vx:0,vy:0,vz:0,f:i?-1:1,hp:CH[c].hp,en:wins?.en??1,gb:0,bp:0,s:'idle',t:0,m:'',ox:0,oz:0,of:1,gh:0,ct:0,sr:0,qk:0,
-  c1:0,c2:0,m1:1,m2:1,wk:0,eg:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lc:0,lcx:0,lcz:0,ir:0,irx:0,irz:0,fm:0,ft:0,fs:-1,...DARTS,ni:0,nh:0,rs:0,ddx:0,ddz:0,lp:0,lx:0,lz:0,...NOTES,...FOXY,...BEASTS,xk:0,sn:0,zb:0,zc:0,lf:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
+  c1:0,c2:0,m1:1,m2:1,wk:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lc:0,lcx:0,lcz:0,ir:0,irx:0,irz:0,fm:0,ft:0,fs:-1,...DARTS,ni:0,nh:0,rs:0,ddx:0,ddz:0,lp:0,lx:0,lz:0,...NOTES,...FOXY,...BEASTS,xk:0,ht:0,ch:0,sk:0,ec:0,sn:0,zb:0,zc:0,lf:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
 const TM=a=>Array.isArray(a)?a:[a];
 // 三人队：谁倒下谁换下一位，赢的留场；一人队：三局两胜。T 是名单，w 是已击倒对方的次数
 const newMatch=(a,b,za,zb)=>{const T=[TM(a),TM(b)];return{Z:[za||[],zb||[]],fr:0,rd:1,ph:'intro',pt:0,tm:ROUND,fz:0,cn:-1,win:-1,xk:0,T,F:[mkF(T[0][0],0),mkF(T[1][0],1)]};};
@@ -393,17 +393,25 @@ const C0=f=>f.kxl&&f.m==='x'?CH[f.c].mv.xl:CH[f.c].mv[f.m];
 const lastHit=M=>M._l??(M._l=Math.max(...M.hits.map(h=>h.t)));
 // 对手的普攻和技能都能逃，正在挨打、被抓住也能逃；被绝技打中后不行
 const canPo=(f,o)=>((o.s==='mv'&&!o.ct&&o.t<=lastHit(C0(o))+2)||!!o.dm||o.qh>0||o.ql>0||o.qb>0||o.qw>0||o.kf>0||f.s==='hurt'||f.s==='air'||f.s==='held')&&!(o.s==='mv'&&o.ct)&&f.s!=='down'&&f.hp>0&&!(f.s==='mv'&&f.m==='x');
-const canGo=f=>f.s==='idle'||f.s==='run';
+const canGo=f=>f.s==='idle'||f.s==='run',pinned=o=>o.hp>0&&(o.s==='hurt'||o.s==='air');
+// 技能和普攻互接：技能打中人后，最后一下判定过去 2 帧就能接别的；没打中还是等原来的收招帧
+const endHit=M=>M.hits.length?lastHit(M):M.note?M.note[0]:M.wheel||M.bead||M.cn,canc=f=>{const M=C0(f);return f.m[0]==='a'||!f.ht?M.cn:Math.min(M.cn,endHit(M)+2);};
+// 开打前按下的键现在用得上吗：用得上的技能不会被后面连点的攻击顶掉
+const keyOk=(f,b)=>b===B.X?f.en>=beanOf(f.c):b===B.S1?f.c1<=14||f.lc>0||f.qb>0||f.kb>0||f.kw>0:b===B.S2?f.c2<=14||f.kw>0||!!CH[f.c].mv.s5&&darts(f)>0:b===B.S3?!!CH[f.c].mv.s3&&(f.c3<=14||f.sh>0||f.lp>0)||f.kw>0:false;
 const LANCE=300,ICE=300,LAMP=360,SHIELD=480,UZ=270; // 护盾持续 8 秒；绝技的危险范围（离场地中心）
 function start(S,f,o,m,inp){
   if(m==='a1'&&f.sh>0&&CH[f.c].mv.as)m='as';
-  const M=CH[f.c].mv[m];
-  if(m!=='s1'&&m!=='s2'&&f.s==='mv'&&m[0]==='a'){} // 连段保持朝向
+  const M=CH[f.c].mv[m],was=f.s==='mv'?f.m:'',hot=f.ht;
+  if(was&&was[0]==='a'&&hot&&m[0]!=='a'&&m!=='x'&&o.s==='held'&&o.hp>0){o.s='hurt';o.t=0;o.stun=40;o.y=0;o.vx=o.vy=0;o.hv=0;} // 抓着人时接技能：先放到地上
+  // 普攻打中后接技能：对手一直僵到技能打过来；离得稍远就先迈一步
+  if(was&&was[0]==='a'&&hot&&m[0]!=='a'&&m!=='x'&&pinned(o)&&(M.hits.length||M.wheel||M.bead||M.note)){const H0=M.hits[0],R0=!H0?9e3:M.aim||(M.tp?M.tp[1]:M.dash?400:H0.dx+H0.w/2-24),q=Math.abs(o.x-f.x);if(o.s==='hurt')o.stun=Math.max(o.stun,o.t+Math.min(H0?H0.t:(M.wheel||M.bead||M.note[0])+5,34)+5);if(q>R0&&q<R0+240)f.x+=(o.x>f.x?1:-1)*(q-R0);}
   const f0=f.f;if(inp&B.L&&!(inp&B.R))f.f=-1;else if(inp&B.R&&!(inp&B.L))f.f=1;else f.f=o.x>=f.x?1:-1;
   if(m==='lk'||m==='rk'||m==='x')f.f=o.x>=f.x?1:-1;else if(m==='s6'&&!(inp&(B.L|B.R)))f.f=f0;
   f.inv=Math.min(f.inv,4);f.bi=0; // 护体、破势的无敌：出手后只再保留 4 帧
   f.bp=(m==='lk'||m==='rk')&&f.gb?1:0;if(m!=='s4')f.gb=0;if(m==='lk'||m==='rk'){f.qp=f.bp;f.qbg=0;}
-  f.s='mv';f.m=m;f.t=0;f.vx=0;f.vz=0;f.gh=0;f.ct=0;f.sr++;f.buf=0;if(!M.air)f.y=0;f.kay=f.y;f.vy=0;f.kxl=0;f.kw=0;
+  // 技能打中后接普攻：出手的几帧里贴上去，对手僵到第一下打中
+  f.ch=0;if(m==='a1'&&(was&&was[0]!=='a'&&was!=='x'&&hot||f.sk>0)&&pinned(o)&&Math.abs(o.x-f.x)<560&&(o.x-f.x)*f.f>-60){f.ch=1;if(o.s==='hurt')o.stun=Math.max(o.stun,o.t+M.hits[0].t+5);ev(S,f.i+'.'+f.sr+'ch','chase',f.i,f.x,0,f.z,f.f,{d:Math.abs(o.x-f.x)|0});}
+  f.ht=0;f.sk=0;f.s='mv';f.m=m;f.t=0;f.vx=0;f.vz=0;f.gh=0;f.ct=0;f.sr++;f.buf=0;if(!M.air)f.y=0;f.kay=f.y;f.vy=0;f.kxl=0;f.kw=0;
   if(m==='x'){ // 绝技一律在地图正中央打：把对手拉到中心，施法者站在一侧，场景和特效才能完整看到
     const g=M.sd||230;f.x=-f.f*g;if(o.inv<=0&&o.hp>0){f.z=o.z;o.x=0;o.vx=0;o.tg=0;}ev(S,f.i+'.'+f.sr+'ctr','ctr',f.i,0,0,f.z,f.f);}
   f.of=f.f;f.ox=f.x;f.oz=f.z;
@@ -423,7 +431,7 @@ function start(S,f,o,m,inp){
 function act(S,f,o,inp){
   const b=f.buf;if(!b)return;
   const mv=f.s==='mv'?CH[f.c].mv[f.m]:null,free=canGo(f),bas=mv&&f.m[0]==='a';
-  const can=free||(mv&&f.m!=='x'&&f.t>=mv.cn);
+  const can=free||(mv&&f.m!=='x'&&f.t>=canc(f));
   const Q=CH[f.c].mv;
   if(Q.sw){ // 胡离：突中后三选一；扫尾后接大狐珠；人在空中时放空中版
     if(f.kw>0&&(free||mv&&(f.m==='s2'||f.m==='s2b'))){const k=b===B.S2?'f1':b===B.S3?'f2':b===B.S1?'f3':'';if(k){if(k!=='f3'){f.c2+=120;f.m2+=120;}return start(S,f,o,k,inp);}}
@@ -438,18 +446,18 @@ function act(S,f,o,inp){
     if(can&&f.m!=='s1'&&f.m!=='s4'||free)return start(S,f,o,'s2',inp);
   }
   if(b===B.S1&&f.qb>0&&can)return start(S,f,o,'s6',inp);
-  if(b===B.S1&&f.lc>0&&(free||(mv&&f.m==='s1'&&f.t>=mv.stick+1)||(mv&&f.m!=='x'&&f.t>=mv.cn)))return start(S,f,o,'s4',inp);
+  if(b===B.S1&&f.lc>0&&(free||(mv&&f.m==='s1'&&f.t>=mv.stick+1)||(mv&&f.m!=='x'&&f.t>=canc(f))))return start(S,f,o,'s4',inp);
   if(b===B.S1&&f.c1<=0){if(Q.rk&&((mv&&f.m==='s2'&&f.t>=mv.lk)||f.l2>0))return start(S,f,o,'rk',inp);if(can)return start(S,f,o,'s1',inp);}
   if(b===B.A){
     if(free)return start(S,f,o,'a1',inp);
     const na=f.m==='as'?'a2':'a'+(+f.m[1]+1);if(bas&&f.t>=mv.nx&&CH[f.c].mv[na]&&(!mv.grab||o.s==='held'))return start(S,f,o,na,inp);
-    if(mv&&!bas&&f.m!=='x'&&f.t>=mv.cn)return start(S,f,o,'a1',inp); // 技能收招可直接接普攻
+    if(mv&&!bas&&f.m!=='x'&&f.t>=canc(f))return start(S,f,o,'a1',inp); // 技能收招可直接接普攻
   }
 }
 // 护盾的豆：打中对手或者护盾被打破都能得，但一个护盾从头到尾只给一个
 function shBean(S,f,id,x,y,z){if(f.sg)return;f.sg=1;const n=Math.min(beanOf(f.c),f.en+1);if(n>f.en){f.en=n;ev(S,id,'bean',f.i,x,y,z,f.f,{n});}}
-// 逃脱条：打掉对手 230 血或自己掉 360 血就满（一局大约能用两三次）；绝技只算一半
-function dealt(a,b,d){leech(a,d);if(!(d>0))return;const k=a.m==='x'?.5:1;a.eg=Math.min(EG,a.eg+Math.ceil(d*k*EG/230));b.eg=Math.min(EG,b.eg+Math.ceil(d*k*EG/360));}
+const escOk=f=>f.ec<=0&&f.en>0;
+const dealt=(a,b,d)=>leech(a,d);
 // 噬血符：造成伤害的三分之一变成自己的血
 function leech(f,d){if(f.lf>0&&f.hp>0&&d>0)f.hp=Math.min(CH[f.c].hp,f.hp+Math.max(1,Math.round(d/3)));}
 const BEANY=new Set(['s1','s1b','s2','s2b','s4','f1','f2','f3','sw','bb']); // 打中得一个豆的招
@@ -463,7 +471,7 @@ function hit(S,a,b,H,i){
     if(b.sh>0){b.sh=0;ev(S,a.i+'.'+a.sr+'blk','block',b.i,b.x,b.y+105,b.z,b.f,{x:a.m==='x'?1:0});shBean(S,b,a.i+'.'+a.sr+'be',b.x,b.y+105,b.z);if(a.m!=='x'){b.sb=a.sr;a.hs=b.hs=5;return;}}
     if(a.m!=='x'&&b.sb===a.sr)return;
   }
-  const armv=b.s==='mv'&&CH[b.c].mv[b.m].arm,arm=(armv&&b.t>=armv[0]&&b.t<=armv[1]||(b.qa>0||b.ar>0)&&a.m!=='x'&&(canGo(b)||b.s==='mv'))&&(H.big!==2||!!CH[b.c].mv[b.m]&&!!CH[b.c].mv[b.m].kg)&&H.big!==3&&!H.brk;if(H.brk)b.qa=0;
+  a.ht=1;const armv=b.s==='mv'&&CH[b.c].mv[b.m].arm,arm=(armv&&b.t>=armv[0]&&b.t<=armv[1]||(b.qa>0||b.ar>0)&&a.m!=='x'&&(canGo(b)||b.s==='mv'))&&(H.big!==2||!!CH[b.c].mv[b.m]&&!!CH[b.c].mv[b.m].kg)&&H.big!==3&&!H.brk;if(H.brk)b.qa=0;
   const sc=Math.max(.35,1-Math.max(0,b.cmb-4)*.06),low=a.hp<CH[a.c].hp*.3?1.08:1;
   let d=Math.round(H.d*(H.nd||H.ct||H.big===3?Math.max(a.m==='x'?.92:.7,sc):sc)*low);
   if(a.m==='x'&&C0(a).fix){const all=Math.ceil((CH[b.c].hp*C0(a).fix+(C0(a).add||0))*Math.max(.4,a.xm));d=H.big===3?all-a.xs:Math.min(H.d,all-a.xs);a.xs+=d;} // 固定伤害：整招合计扣掉对手血量上限的一定比例；中途才被卷进去的，按剩下的时间折算
@@ -623,7 +631,7 @@ function noteUpd(S,f,o){
 function bounce(S,f,o,d){f.kf=3;f.kft=72;f.kfx=f.x+f.f*50;f.kfy=110;f.kfz=f.z;f.kfd=o.x>=f.x?1:-1;f.kfs=f.sr;f.kfg=f.gb;f.kfh=0;f.kfr=0;f.kfp=Math.round(d);f.kb=70;ev(S,f.i+'.'+f.sr+'rf'+S.fr,'yrefl',f.i,f.kfx,f.kfy,f.kfz,f.kfd);}
 function foxUpd(S,f,o){
   if(f.kw>0)f.kw--;if(f.kb>0)f.kb--;
-  if(f.kmd>0){f.kmd--;if(S.fr%2&&S.ph==='fight'){if(f.c1>0)f.c1--;if(f.c2>0)f.c2--;if(f.eg<EG)f.eg++;}}
+  if(f.kmd>0){f.kmd--;if(S.fr%2&&S.ph==='fight'){if(f.c1>0)f.c1--;if(f.c2>0)f.c2--;if(f.ec>0)f.ec--;}}
   const M=f.s==='mv'?C0(f):null;
   // 扫尾时，飞到身边的音符、火轮、狐珠、追身小玩意儿都弹回去
   if(M&&M.refl&&f.t>=M.refl[0]&&f.t<=M.refl[1]){const near=(x,z)=>Math.abs(x-f.x)<250&&Math.abs(z-f.z)<230;
@@ -658,11 +666,11 @@ function zUpd(S,f,o,inp,pr){
 }
 function upd(S,f,o,inp){
   const C=CH[f.c],pr=inp&~f.pr;f.pr=inp;if(pr&B.A)f.cp++;
-  for(const b of[B.X,B.S3,B.S2,B.S1,B.A])if(pr&b){f.buf=b;f.bt=13;break;}
+  for(const b of[B.X,B.S3,B.S2,B.S1,B.A])if(pr&b){if(b===B.A&&f.bt>0&&f.buf!==B.A&&keyOk(f,f.buf))break;f.buf=b;f.bt=b===B.A?13:f.s==='mv'&&keyOk(f,b)?48:16;break;}
   if(pr&B.P&&S.ph==='fight'&&canPo(f,o))f.bg=14;else if(f.bg>0)f.bg--;if(f.bi&&f.inv<=0)f.bi=0;
   if(f.bt>0&&--f.bt===0)f.buf=0;
-  if((inp&B.A)&&!f.buf&&S.ph==='fight'&&(canGo(f)||(f.s==='mv'&&(f.m[0]==='a'||f.m!=='x'&&f.t>=C.mv[f.m].cn)))){f.buf=B.A;f.bt=2;}
-  if(f.c3>0)f.c3--;if(f.sh>0)f.sh--;if(f.lp>0)f.lp--;if(f.ic>0){f.ic--;if(f.s!=='hurt')f.ic=0;}
+  if((inp&B.A)&&!f.buf&&S.ph==='fight'&&(canGo(f)||(f.s==='mv'&&(f.m[0]==='a'||f.m!=='x'&&f.t>=canc(f))))){f.buf=B.A;f.bt=2;}
+  if(f.c3>0)f.c3--;if(f.ec>0&&S.ph==='fight')f.ec--;if(f.sk>0)f.sk--;if(f.sh>0)f.sh--;if(f.lp>0)f.lp--;if(f.ic>0){f.ic--;if(f.s!=='hurt')f.ic=0;}
   zUpd(S,f,o,inp,pr);
   if(f.bn>0&&S.ph==='fight'&&--f.bk<=0){const d=Math.min(f.bd,f.hp-1);f.bn--;f.bk=f.bv;if(d>0){f.hp-=d;dealt(o,f,d);ev(S,f.i+'.'+S.fr+'bn','dot',o.i,f.x,f.y+105,f.z,f.f,{d,fire:1});}} // 影火灼烧
   if(f.vn>0&&S.ph==='fight'&&--f.vq<=0){const d=Math.min(f.vd,f.hp-1);f.vn--;f.vq=30;if(d>0){f.hp-=d;dealt(o,f,d);ev(S,f.i+'.'+S.fr+'vn','dot',o.i,f.x,f.y+105,f.z,f.f,{d,psn:f.vk});}} // 中毒
@@ -673,9 +681,9 @@ function upd(S,f,o,inp){
   if(f.hs>0){f.hs--;return;}
   f.t++;
   if(S.ph!=='fight')inp=0,f.buf=0;
-  if(f.bg&&f.eg>=EG&&canPo(f,o)&&S.ph==='fight'){
+  if(f.bg&&escOk(f)&&canPo(f,o)&&S.ph==='fight'){
     // 破势：原地留下纸符替身，本体闪到对手身后。推摇杆可指定左右与前后
-    f.buf=0;f.bg=0;f.hv=0;f.eg=0;f.inv=45;f.bi=1;f.s='idle';f.t=0;f.y=0;f.vy=0;f.vx=0;f.cmb=0;f.cdm=0;f.bc=0;f.sr++;
+    f.buf=0;f.bg=0;f.hv=0;f.ec=ESC;f.en--;f.inv=45;f.bi=1;f.s='idle';f.t=0;f.y=0;f.vy=0;f.vx=0;f.cmb=0;f.cdm=0;f.bc=0;f.sr++;
     ev(S,f.i+'.'+f.sr+'b','burst',f.i,f.x,60,f.z,f.f);
     const R=340,hx=(inp&B.R?1:0)-(inp&B.L?1:0),hz=(inp&B.D?1:0)-(inp&B.U?1:0),M=o.s==='mv'?C0(o):null;
     const ul=o.s==='mv'&&o.m==='x',at=d=>ul?o.ox+d*(UZ+170):o.x+d*R,out=x=>x>EDGE||x<-EDGE,near=x=>M&&M.aim&&Math.abs(x-o.ox)<270;
@@ -694,13 +702,14 @@ function upd(S,f,o,inp){
     if(f.m==='x')f.inv=Math.max(f.inv,2);
     // 绝技里的走位：按关键帧移动，脸始终朝着场地中央
     if(M.path){const P=M.path;let k=0;while(k<P.length-2&&f.t>=P[k+1][0])k++;const[t0,x0,y0]=P[k],[t1,x1,y1]=P[k+1],u=Math.max(0,Math.min(1,(f.t-t0)/(t1-t0))),e=u*u*(3-2*u);f.x=f.of*(x0+(x1-x0)*e);f.y=y0+(y1-y0)*e;f.f=f.x<=0?1:-1;}
+    if(f.ch&&f.m==='a1'){const T0=M.hits[0].t,n=T0-f.t+1;if(n<1||!pinned(o))f.ch=0;else{const w=Math.max(58,M.R*.62),q=o.x-f.x,e=Math.abs(q)-w;if(e>0)f.x+=(q>0?1:-1)*Math.min(64,e/n);f.z+=Math.max(-20,Math.min(20,(o.z-f.z)/n));f.ox=f.x;f.oz=f.z;if(o.y>150)o.y-=(o.y-150)/n;if(o.s==='air'&&o.vy<0&&o.y<40)o.vy*=.6;}}
     if(M.lift){const P=M.lift;let k=0;while(k<P.length-2&&f.t>=P[k+1][0])k++;const[t0,y0]=P[k],[t1,y1]=P[k+1],u=Math.max(0,Math.min(1,(f.t-t0)/(t1-t0)));f.y=y0+(y1-y0)*u*u*(3-2*u);}
     if(M.air){const u=Math.max(0,Math.min(1,(f.t-M.air[0])/(M.air[1]-M.air[0])));f.y=f.kay*(1-u*u*(3-2*u));}
     if(M.dash&&f.t>=M.dash[0]&&f.t<=M.dash[1]&&!(f.ddx&&(o.x-f.x)*f.ddx>0&&Math.abs(o.x-f.x)<78&&Math.abs(o.z-f.z)<70)){f.x+=f.ddx*(f.ddz?.82:1)*M.dash[2];f.z+=f.ddz*M.dash[3];}
     if(M.wheel&&f.t===M.wheel){if(Math.abs(f.x)>EDGE-120&&inp&(B.L|B.R))f.f=inp&B.R?1:-1;f.kf=1;f.kft=80;f.kfx=f.x+f.f*56;f.kfy=f.y+118;f.kfz=f.z;f.kfd=f.f;f.kfs=f.sr;f.kfg=f.kfh=f.kfr=0;}
     if(M.bead&&f.t===M.bead){f.kf=2;f.kft=80;f.kfx=f.x+f.f*70;f.kfy=118;f.kfz=f.z;f.kfd=f.f;f.kfs=f.sr;f.kfg=f.kfh=f.kfr=0;}
     if(M.sw&&f.t<=7&&!f.gh&&pr&B.A){start(S,f,o,'sw',inp);return;}
-    if(f.m==='s3'&&C.id==='fox'&&f.t===11){f.kmd=MOON;f.eg=Math.min(EG,f.eg+350);}
+    if(f.m==='s3'&&C.id==='fox'&&f.t===11){f.kmd=MOON;f.ec=Math.max(0,f.ec-300);}
     // 收尾换位：按住上到空中，按住前到对手前面，按住下或不按留在原地
     if(M.fin&&f.t===M.fin){if(inp&B.U){f.s='sky';f.t=0;f.m='';f.y=180;f.vy=0;f.buf=0;f.bt=0;ev(S,f.i+'.'+f.sr+'yp','ypose',f.i,f.x,0,f.z,f.f,{k:1});return;}
       if(inp&(f.f>0?B.R:B.L)){const x0=f.x;f.x=Math.max(-EDGE,Math.min(EDGE,o.x+f.f*130));f.f=o.x>=f.x?1:-1;ev(S,f.i+'.'+f.sr+'yp','ypose',f.i,x0,0,f.z,f.f,{k:2,x2:f.x});}}
@@ -742,7 +751,7 @@ function upd(S,f,o,inp){
     });
     if(f.s==='mv'&&(f.m!=='x'||f.t>Math.max(140,lastHit(M)+30)))act(S,f,o,inp);
     if(f.s==='mv'&&f.t>=C0(f).dur){
-      if(M.tf){const q=f.hp/C.hp;f.c=M.tf;f.hp=Math.round(Math.min(1,q+.2)*CH[f.c].hp);f.c1=f.c2=0;f.en=0;f.lp=0;ev(S,f.i+'.'+f.sr+'tf','tf',f.i,f.x,0,f.z,f.f);}if(C.mv.lk){if(f.m==='s1'||f.m==='s4')f.lk=28;if(f.m==='s2')f.l2=28;}f.s='idle';f.t=0;f.ct=0;f.m='';f.kxl=0;if(M.path||M.lift||M.air)f.y=0;}
+      if(M.tf){const q=f.hp/C.hp;f.c=M.tf;f.hp=Math.round(Math.min(1,q+.2)*CH[f.c].hp);f.c1=f.c2=0;f.en=0;f.lp=0;ev(S,f.i+'.'+f.sr+'tf','tf',f.i,f.x,0,f.z,f.f);}if(C.mv.lk){if(f.m==='s1'||f.m==='s4')f.lk=28;if(f.m==='s2')f.l2=28;}f.sk=f.ht&&f.m[0]!=='a'&&f.m!=='x'?24:0;f.s='idle';f.t=0;f.ct=0;f.m='';f.kxl=0;if(M.path||M.lift||M.air)f.y=0;}
   }else if(f.s==='held'){ // 位置由抓取者决定；对方中断或时间到就落下
     if(o.s!=='mv'||f.t>f.hd){f.s='air';f.hv=0;f.vy=3;f.vx=0;if(f.y<=0)f.y=1;}
     else{const X=(f.hw?o.ox:o.x)+o.of*f.hx,k=f.hv?1:.3;f.x+=(Math.max(-EDGE,Math.min(EDGE,X))-f.x)*k;f.y+=(f.hy-f.y)*k;if(f.y<0&&!f.hv)f.y=0;f.z+=((f.hw?o.oz:o.z)-f.z)*.3;f.vx=f.vz=0;}
@@ -751,6 +760,7 @@ function upd(S,f,o,inp){
   }else if(f.s==='clash'){
     f.vx*=.84;if(f.t>=11){f.s='idle';f.t=0;f.vx=0;act(S,f,o,inp);}
   }else if(f.s==='hurt'){
+    if(f.bt>13)f.bt=13;
     f.vx*=.88;if(f.t>=f.stun){f.s='idle';f.t=0;f.cmb=0;f.cdm=0;f.bc=0;f.vx=0;}
   }else if(f.s==='air'){
     f.vy-=o.ct&&o.m==='x'&&o.t<lastHit(C0(o))?.28:.72;if(f.vy<-17)f.vy=-17;f.y+=f.vy;f.vx*=.985;
@@ -795,8 +805,8 @@ function step(S,a,b){
       if(p.w>=N||q.w>=N){S.ph='over';S.pt=0;}
       else{
         // 新一局：所有冷却归零，双方的豆都保留（至少一颗，不超过新角色上限）。倒下的一方满血上场；赢的一方留场并回复三分之一血，变身后的鬼相赢了不回血，剩余血量再扣四分之一
-        const next=(f,o)=>{const lost=S.win===2||S.win!==f.i,g=mkF(lost?S.T[f.i][relay?o.w:0]:f.c,f.i,{w:f.w}),keep=c=>Math.max(1,Math.min(beanOf(c),f.en));g.en=keep(g.c);g.eg=f.eg;if(relay)g.sn=f.sn; // 车轮战的三张符整场共用；一对一每局都能再用一次
-          if(lost&&!relay&&CH[f.c].hid){const r=mkF(f.c,f.i,{w:f.w});r.hp=Math.round(CH[f.c].hp*2/3);r.en=keep(f.c);r.eg=f.eg;return r;} // 一对一：鬼相倒下后保持变身复活，开局少三分之一血
+        const next=(f,o)=>{const lost=S.win===2||S.win!==f.i,g=mkF(lost?S.T[f.i][relay?o.w:0]:f.c,f.i,{w:f.w}),keep=c=>Math.max(1,Math.min(beanOf(c),f.en));g.en=keep(g.c);if(relay)g.sn=f.sn; // 车轮战的三张符整场共用；一对一每局都能再用一次
+          if(lost&&!relay&&CH[f.c].hid){const r=mkF(f.c,f.i,{w:f.w});r.hp=Math.round(CH[f.c].hp*2/3);r.en=keep(f.c);return r;} // 一对一：鬼相倒下后保持变身复活，开局少三分之一血
           if(!lost){const mx=CH[f.c].hp;g.hp=CH[f.c].hid?Math.max(1,Math.round(f.hp*3/4)):Math.min(mx,f.hp+Math.round(mx/3));}return g;};
         S.F=[next(p,q),next(q,p)];S.rd++;S.ph='intro';S.pt=0;S.tm=ROUND;return;}
     }
@@ -807,7 +817,7 @@ function step(S,a,b){
       p.x=Math.max(-EDGE,Math.min(EDGE,p.x-k));q.x=Math.max(-EDGE,Math.min(EDGE,q.x+k));}
   }
 }
-const sum=S=>{let k=S.tm*7+S.rd;for(const f of S.F)k=(k*31+f.c*7+Math.round(f.x*8)+f.hp*17+Math.round(f.y*4)+f.t*3+f.c1+f.c2*5+f.c3*7+f.sh+f.bn*11+f.sn*13+f.eg*3+f.zt4*3+f.zt5*17+f.zt6*19+f.zt7*23+f.zt8*29+f.zt9*31+f.zt10*37+(f.zh4+f.zh5+f.zh6+f.zh7+f.zh8+f.zh9+f.zh10)*73+f.lf+f.ar*3+f.iv*5+f.hl*7+f.vn*79+f.vq+f.lp*5+f.ic*7+f.lc*3+f.fm*23+f.n0*29+f.n1*31+f.n2*37+f.n3*41+f.n4*43+Math.round(f.nx0+f.nx2)+f.rs*47+f.kf*67+f.kft+f.kmd+f.kw*3+f.kb*5+f.kxl*71+Math.round(f.kfx+f.kcx)+f.qh*53+f.ql*59+f.qa+f.qb*61+f.qw*7+f.qhl*3+Math.round(f.qhx+f.qlx)+f.ir+f.pt*3+Math.round(f.px*4))%2147483647|0;return k;};
+const sum=S=>{let k=S.tm*7+S.rd;for(const f of S.F)k=(k*31+f.c*7+Math.round(f.x*8)+f.hp*17+Math.round(f.y*4)+f.t*3+f.c1+f.c2*5+f.c3*7+f.sh+f.bn*11+f.sn*13+f.ec*3+f.ht*5+f.ch*11+f.sk*7+f.zt4*3+f.zt5*17+f.zt6*19+f.zt7*23+f.zt8*29+f.zt9*31+f.zt10*37+(f.zh4+f.zh5+f.zh6+f.zh7+f.zh8+f.zh9+f.zh10)*73+f.lf+f.ar*3+f.iv*5+f.hl*7+f.vn*79+f.vq+f.lp*5+f.ic*7+f.lc*3+f.fm*23+f.n0*29+f.n1*31+f.n2*37+f.n3*41+f.n4*43+Math.round(f.nx0+f.nx2)+f.rs*47+f.kf*67+f.kft+f.kmd+f.kw*3+f.kb*5+f.kxl*71+Math.round(f.kfx+f.kcx)+f.qh*53+f.ql*59+f.qa+f.qb*61+f.qw*7+f.qhl*3+Math.round(f.qhx+f.qlx)+f.ir+f.pt*3+Math.round(f.px*4))%2147483647|0;return k;};
 
 // 电脑对手：只产生按键，不参与确定性计算
 // 电脑参数 [普通, 困难]：看到画面的延迟、恢复后反应、出 A 概率
@@ -848,7 +858,7 @@ function baseAI(lv){
     const f=S.F[i],real=S.F[1-i];mem.push({...real});if(mem.length>LAG+1)mem.shift();const o=mem[0];
     if(f.s!==was){if((was==='hurt'||was==='air'||was==='held'||was==='down'||was==='clash')&&canGo(f))wait=S.fr+AIP.wait[lv>1?1:0]+Math.random()*AIP.rand[lv>1?1:0]|0;was=f.s;}
     const d=o.x-f.x,ad=Math.abs(d),r=Math.random,to=d>0?B.R:B.L,aw=d>0?B.L:B.R;let k=0;
-    if(f.eg>=EG&&canPo(f,o)&&(f.cmb>2?r()<(lv>1?.06:.018):ad<420&&o.t>5&&r()<(lv>1?.012:.003)))return S.fr%2?B.P:0;
+    if(escOk(f)&&canPo(f,o)&&(f.cmb>2?r()<(lv>1?.06:.018):ad<420&&o.t>5&&r()<(lv>1?.012:.003)))return S.fr%2?B.P:0;
     if(real.s==='mv'&&real.m==='x'&&!real.ct&&real.t>10&&Math.abs(f.x-real.ox)<UZ+90&&lv>1)return f.x>=real.ox?B.R:B.L;
     if(S.fr>=until){think=r();until=S.fr+(lv>1?8:16)+r()*18|0;
       plan=o.s==='down'?3:ad>420?1:ad>150?(think<.62?1:think<.8?2:4):(think<.8?5:3);}
@@ -879,8 +889,8 @@ function makeDevil(){
     if(S.ph!=='fight')return 0;
     // 对手每出一次技能或绝技，先想好躲不躲
     if(o.s==='mv'&&o.m[0]!=='a'&&o.sr!==seen){seen=o.sr;dodge=r()<(o.m==='x'?.9:o.m==='lk'||o.m==='rk'?DV.dl:DV.ds)?1:0;}
-    if(f.eg>=EG&&f.cmb>2&&canPo(f,real)&&r()<.12)return S.fr%2?B.P:0;
-    if(dodge&&f.eg>=EG&&canPo(f,real)){
+    if(escOk(f)&&f.cmb>2&&canPo(f,real)&&r()<.12)return S.fr%2?B.P:0;
+    if(dodge&&escOk(f)&&canPo(f,real)){
       const near=Math.abs(real.x-f.x)<560||real.m==='x'||f.cmb>0;
       if(real.m==='x'?S.fz<30:near&&o.t>4)return S.fz>0?(S.fz%2?B.P:0):(S.fr%2?B.P:0);
     }
@@ -903,7 +913,7 @@ function makeDevil(){
       if(f.m==='s1'&&f.c2<=0&&f.t>=M.lk-2){side=-1;return press(B.S2);}
       if(f.m==='s2'&&f.c1<=0&&f.t>=M.lk-2){side=1;return press(B.S1);}
       if(!bas&&x&&stun&&f.t>=xc(M,f.m)-1)return press(B.X);
-      if(!bas&&stun&&f.t>=M.cn-2&&ad<R+90)return press(B.A,to);
+      if(!bas&&stun&&f.t>=canc(f)-2&&ad<R+(f.ht?420:90))return press(B.A,to);
       if(bas&&!stun&&ad<R)return press(B.A);
       return 0;
     }
