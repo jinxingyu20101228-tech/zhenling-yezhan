@@ -255,9 +255,7 @@ function makeView(G,A,ST){
       const gy=(0-c[1])*z;const hz=(-62-c[1])*z;
       G.q(0,-c[0]*.22,hz-250*pz(.3)+6,2200*pz(.3),575*pz(.3),0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.far.t,[0,0,1]);
       G.q(0,-c[0]*.55*z,hz-215*pz(.6)+16,2900*pz(.6),629*pz(.6)*.82,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);G.flush(ST.near.t,[0,0,1]);
-      {const fh=Math.max(464,c[1]+vh/2/z+62+30);G.q(0,0,-62+fh/2,3600,fh,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);}G.flush(ST.floor.t,c);
-      // 场地外面渐渐变暗，看得出走到头了
-      if(Math.abs(c[0])+vw/2/c[2]>EDGE+60){G.cam=c;for(const k of[-1,1])for(const w of[820,640])G.q(1,k*(EDGE+60+w),c[1],w*2,vh*9/c[2],0,0,0,[.01,.025,.03],1,BLK,0,0);G.flush(A.tex,c);}}
+      {const fh=Math.max(464,c[1]+vh/2/z+62+30);G.q(0,0,-62+fh/2,3600,fh,0,0,0,[1,1,1],1,WHT,0,0,0,1,1);}G.flush(ST.floor.t,c);}
     if(dm){const u=cl(dm.t/26),r=dm.t<26?u*u*3.4:9,al=dm.t>dm.dur?1-(dm.t-dm.dur)/20:1;const X=(dm.x-c[0])*c[2]/vh*2,Y=-(-110-c[1])*c[2]/vh*2;if(al>0)G.domain(dm.e,X,Y,r,al,c[0]/vh,dm.e===9||dm.e===13||dm.e===16?V.dk||0:1);}
     G.cam=c;const hid=dm&&dm.e===9&&dm.t>24&&!V.dk; // 巨眼睁开时全黑，只留眼睛
     if(!hid){for(const f of S.F){if(f.hv||V.gone(f))continue;const k=(CH[f.c].sc||1)*cl(1-f.y/420,.3,1);G.q(1,f.x,f.z*.9+3,150*k,30*k,0,0,0,[0,0,0],f.iv>0?.3:.75,BLK,0,0);}

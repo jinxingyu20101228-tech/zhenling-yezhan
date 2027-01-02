@@ -12,7 +12,9 @@ const grd=(g,x,y,X,Y,a)=>{const G=g.createLinearGradient(x,y,X,Y);a.forEach((c,i
 // 色块：底色、裁切内的暗面与高光、细描边
 
 // 眼：大虹膜、多层渐变、双高光；上眼线粗、下眼线淡。s=-1 近眼(外眼角在左)
+let EX=null; // 表情包：画头像时临时换掉眉、眼、嘴（js/emote.js）
 function eye(g,x,y,w,h,s,e){
+  if(EX){const q=EX.eye(g,x,y,w,h,s,e);if(!q)return;e=q;if(q.h)h=q.h;}
   g.save();g.translate(x,y);g.scale(s,1);const o=e.tilt??0,m=e.male,u=h*(e.top??1),W=new Path2D();
   W.moveTo(-w,h*.12);W.bezierCurveTo(-w*.82,-u*.72,-w*.2,-u*1.08,w*.3,-u);W.bezierCurveTo(w*.78,-u*.84+o*.5,w*.98,-u*.3+o,w,h*.08+o);W.bezierCurveTo(w*.9,h*.66,w*.5,h*.98,0,h*.96);W.bezierCurveTo(-w*.55,h*.94,-w*.9,h*.64,-w,h*.12);
   F(g,W,'#fffdfd');g.save();g.clip(W);
@@ -49,10 +51,10 @@ function face(g,s,e,o={}){
   br(g,[63,68,72,48,68,34],2,s.i,.4);br(g,[68,38,68,18,73,2],1.9,s.i,.4);
   // 鼻：只点一笔；男生多一小段鼻梁
   const ny=M?80:75;if(M){br(g,[25,50,29,64,33,ny-6],1.5,s.i,.75);F(g,cv([[33,ny-7],[25,ny+2],[34,ny+3]]),s.d);}br(g,[33,ny-7,36,ny-1,30,ny+1],2,s.i,.6);
-  (o.mouth||(M?g=>{br(g,[6,102,20,105,33,101],2.1,s.i,.4);br(g,[15,111,21,112,26,110],1.2,s.i);}:g=>{br(g,[10,92,19,95,29,91],2,s.i,.45);}))(g);
-  const w=M?28:28,h=M?(o.h||17):(o.h||27);eye(g,-33,E,w,h,-1,{sk:s.i,...e,male:M});eye(g,42,E-1,w*.76,h*.98,1,{sk:s.i,...e,male:M});if(o.over)o.over(g);
+  (EX?q=>EX.mouth(q,M,s):o.mouth||(M?g=>{br(g,[6,102,20,105,33,101],2.1,s.i,.4);br(g,[15,111,21,112,26,110],1.2,s.i);}:g=>{br(g,[10,92,19,95,29,91],2,s.i,.45);}))(g);
+  const w=M?28:28,h=M?(o.h||17):(o.h||27);eye(g,-33,E,w,h,-1,{sk:s.i,...e,male:M});eye(g,42,E-1,w*.76,h*.98,1,{sk:s.i,...e,male:M});if(o.over)o.over(g);if(EX&&EX.over)EX.over(g,M,s);
 }
-const brow=(g,a,b,w,c)=>{br(g,a,w,c,.3);br(g,b,w*.9,c,.7);};
+const brow=(g,a,b,w,c)=>{if(EX&&EX.brow){const q=EX.brow(a,b);a=q[0];b=q[1];w=Math.max(w,4);}br(g,a,w,c,.3);br(g,b,w*.9,c,.7);};
 // 锋利发束：[尖x,尖y,谷x,谷y]…，自左向右；up 为外轮廓
 const tips=(a,b=3)=>a.flatMap(([x,y,u,v,q])=>[[x,y,q??b],[u,v,q??b]]);
 function hair(g,list,h,o={}){const p=cv(list);F(g,p,h.m);g.save();g.clip(p);

@@ -361,6 +361,8 @@ const SEL=CH.map((c,i)=>i).filter(i=>!CH[i].hid),NSEL=SEL.length,beanOf=c=>CH[c]
 // 技能冷却（秒）：[技能一, 技能二]。位移、短手的快一些，控制强、范围大的慢一些；打出连携时再加 3 秒
 const CDS={fire:[9,12],water:[10,13],metal:[9,12],wood:[11,13],volt:[8,12],earth:[11,14],wind:[10,12],ink:[10,13],ghost:[8,11,14],void:[9,12,18],demon:[10,13],hole:[10,13],meteor:[10,14],dark:[10,12],light:[8,13],blood:[11,14],time:[12,14],star:[9,13,13],frost:[11,14,15],dart:[12,14,10],song:[11,13,11],fox:[12,10,30]};
 const cdOf=(c,k)=>CDS[CH[c].id][k]*60;
+// 表情：按键值里 2048 起的四位放编号；每个显示 2 秒半，换下一个最快隔半秒多。和胜负无关
+const EMO=11,EMT=150,emo=(f,inp)=>{const k=inp>>EMO&15;if(k&&k<9&&!f.ep&&f.et<=EMT-36){f.em=k;f.et=EMT;f.es++;}else if(f.et>0)f.et--;f.ep=k;};
 const WAKE=1800,DOWN=14,ESC=900; // 逃脱（纸符替身）：15 秒一次，每次花一颗豆
 const CINE=78,ROUND=90*60;
 let EV=[];               // 视图层每帧取走的事件
@@ -380,7 +382,7 @@ const FW=52,MOON=600;
 const BEASTS={ar:0,iv:0,hl:0,vn:0,vq:0,vd:0,vk:0};for(const k of[4,5,6,7,8,9,10])Object.assign(BEASTS,{['zt'+k]:0,['zx'+k]:0,['zz'+k]:0,['zd'+k]:1,['zh'+k]:0});
 // 开局两人相距 760：骸骨擒最远能抓到的距离再加一半，谁都不能一上来就起手
 const mkF=(c,i,wins)=>({c,i,x:i?380:-380,y:0,z:25,vx:0,vy:0,vz:0,f:i?-1:1,hp:CH[c].hp,en:wins?.en??1,gb:0,bp:0,s:'idle',t:0,m:'',ox:0,oz:0,of:1,gh:0,ct:0,sr:0,qk:0,
-  c1:0,c2:0,m1:1,m2:1,wk:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lc:0,lcx:0,lcz:0,ir:0,irx:0,irz:0,fm:0,ft:0,fs:-1,...DARTS,ni:0,nh:0,rs:0,ddx:0,ddz:0,lp:0,lx:0,lz:0,...NOTES,...FOXY,...BEASTS,xk:0,ht:0,ch:0,sk:0,ec:0,sn:0,zb:0,zc:0,lf:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
+  c1:0,c2:0,m1:1,m2:1,wk:0,buf:0,bt:0,pr:0,inv:0,stun:0,cmb:0,cdm:0,hs:0,lk:0,l2:0,bg:0,bi:0,cc:0,cp:0,cl:-99,bc:0,dm:'',dc:0,dt:0,dx:0,dz:0,dox:0,doz:0,dof:1,dgh:0,dgb:0,dbp:0,dsr:0,hd:0,hx:0,hy:0,hv:0,hw:0,esc:0,xs:0,xm:1,c3:0,m3:1,sh:0,sg:1,sb:-1,bu:0,bn:0,bv:0,bk:0,bd:0,tg:0,tx:0,sl:0,ic:0,lc:0,lcx:0,lcz:0,ir:0,irx:0,irz:0,fm:0,ft:0,fs:-1,...DARTS,ni:0,nh:0,rs:0,ddx:0,ddz:0,lp:0,lx:0,lz:0,...NOTES,...FOXY,...BEASTS,xk:0,ht:0,ch:0,sk:0,ec:0,em:0,et:0,ep:0,es:0,sn:0,zb:0,zc:0,lf:0,pk:'',pt:0,px:0,pz:0,pf:1,pn:0,w:wins?.w||0});
 const TM=a=>Array.isArray(a)?a:[a];
 // 三人队：谁倒下谁换下一位，赢的留场；一人队：三局两胜。T 是名单，w 是已击倒对方的次数
 const newMatch=(a,b,za,zb)=>{const T=[TM(a),TM(b)];return{Z:[za||[],zb||[]],fr:0,rd:1,ph:'intro',pt:0,tm:ROUND,fz:0,cn:-1,win:-1,xk:0,T,F:[mkF(T[0][0],0),mkF(T[1][0],1)]};};
@@ -786,7 +788,7 @@ function upd(S,f,o,inp){
 }
 function step(S,a,b){
   S.fr++;
-  const[p,q]=S.F;
+  const[p,q]=S.F;if(S.ph!=='over'){emo(p,a);emo(q,b);}
   if(S.fz>0){ // 绝技演出期间全场静止，但仍接收缓冲输入
     S.fz--;[[p,a,q],[q,b,p]].forEach(([f,i,o])=>{const n=i&~f.pr;f.pr=i;if(n&B.P&&canPo(f,o))f.bg=14;});
     if(S.fz===0&&S.cn>=0){const f=S.F[S.cn],o=S.F[1-S.cn];if(f.m==='x'&&f.t===0&&CH[f.c].mv.xl&&f.kmd>0&&(S.cn?b:a)&B.X){f.kxl=1;f.kcx=o.x;f.kcz=o.z;ev(S,f.i+'.'+f.sr+'xl','xl',f.i,0,0,f.z,f.f);}}
@@ -817,7 +819,7 @@ function step(S,a,b){
       p.x=Math.max(-EDGE,Math.min(EDGE,p.x-k));q.x=Math.max(-EDGE,Math.min(EDGE,q.x+k));}
   }
 }
-const sum=S=>{let k=S.tm*7+S.rd;for(const f of S.F)k=(k*31+f.c*7+Math.round(f.x*8)+f.hp*17+Math.round(f.y*4)+f.t*3+f.c1+f.c2*5+f.c3*7+f.sh+f.bn*11+f.sn*13+f.ec*3+f.ht*5+f.ch*11+f.sk*7+f.zt4*3+f.zt5*17+f.zt6*19+f.zt7*23+f.zt8*29+f.zt9*31+f.zt10*37+(f.zh4+f.zh5+f.zh6+f.zh7+f.zh8+f.zh9+f.zh10)*73+f.lf+f.ar*3+f.iv*5+f.hl*7+f.vn*79+f.vq+f.lp*5+f.ic*7+f.lc*3+f.fm*23+f.n0*29+f.n1*31+f.n2*37+f.n3*41+f.n4*43+Math.round(f.nx0+f.nx2)+f.rs*47+f.kf*67+f.kft+f.kmd+f.kw*3+f.kb*5+f.kxl*71+Math.round(f.kfx+f.kcx)+f.qh*53+f.ql*59+f.qa+f.qb*61+f.qw*7+f.qhl*3+Math.round(f.qhx+f.qlx)+f.ir+f.pt*3+Math.round(f.px*4))%2147483647|0;return k;};
+const sum=S=>{let k=S.tm*7+S.rd;for(const f of S.F)k=(k*31+f.c*7+Math.round(f.x*8)+f.hp*17+Math.round(f.y*4)+f.t*3+f.c1+f.c2*5+f.c3*7+f.sh+f.bn*11+f.sn*13+f.ec*3+f.em*83+f.et+f.ht*5+f.ch*11+f.sk*7+f.zt4*3+f.zt5*17+f.zt6*19+f.zt7*23+f.zt8*29+f.zt9*31+f.zt10*37+(f.zh4+f.zh5+f.zh6+f.zh7+f.zh8+f.zh9+f.zh10)*73+f.lf+f.ar*3+f.iv*5+f.hl*7+f.vn*79+f.vq+f.lp*5+f.ic*7+f.lc*3+f.fm*23+f.n0*29+f.n1*31+f.n2*37+f.n3*41+f.n4*43+Math.round(f.nx0+f.nx2)+f.rs*47+f.kf*67+f.kft+f.kmd+f.kw*3+f.kb*5+f.kxl*71+Math.round(f.kfx+f.kcx)+f.qh*53+f.ql*59+f.qa+f.qb*61+f.qw*7+f.qhl*3+Math.round(f.qhx+f.qlx)+f.ir+f.pt*3+Math.round(f.px*4))%2147483647|0;return k;};
 
 // 电脑对手：只产生按键，不参与确定性计算
 // 电脑参数 [普通, 困难]：看到画面的延迟、恢复后反应、出 A 概率
