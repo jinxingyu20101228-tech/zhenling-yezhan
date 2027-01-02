@@ -130,3 +130,17 @@ form{display:flex;gap:8px}form input{flex:1;background:rgba(0,0,0,.38);min-heigh
 .emw{position:absolute;width:max(104px,calc(var(--ch)*25));margin-left:calc(max(104px,var(--ch)*25) / -2);transform:translateY(-100%);transform-origin:50% 100%}.emw .emo{height:max(104px,calc(var(--ch)*25));transform-origin:50% 100%;animation:emin .34s cubic-bezier(.2,1.7,.4,1)}.emw p{margin-top:calc(var(--ch)*-1.5);position:relative;text-align:center;white-space:nowrap;font-family:Brush,BrushK,serif;font-size:max(18px,calc(var(--ch)*4.6));line-height:1;color:#fff;text-shadow:2px 0 #15121c,-2px 0 #15121c,0 2px #15121c,0 -2px #15121c,2px 2px #15121c,-2px 2px #15121c,2px -2px #15121c,-2px -2px #15121c,0 4px 8px #000;animation:emin .34s .08s both cubic-bezier(.2,1.7,.4,1)}.ko .emw p{font-size:max(15px,calc(var(--ch)*3.7))}.emw.bye{opacity:0;transition:opacity .2s}
 .emw canvas{transform-origin:50% 90%}.emw .e-pat .f{animation:e-sq .5s infinite ease-in-out}.emw .e-pat .d{animation:e-pat .5s infinite ease-in-out}.emw .e-mad .f{animation:e-shk .09s infinite linear alternate}.emw .e-mad .d{transform-origin:50% 40%;animation:e-pls .3s infinite ease-in-out alternate}.emw .e-smug .f{animation:e-tlt 1.1s infinite ease-in-out alternate}.emw .e-smug .d{transform-origin:50% 40%;animation:e-twk .55s infinite ease-in-out alternate}.emw .e-bleh .f{animation:e-wag .22s infinite ease-in-out alternate}.emw .e-lol .f,.emw .e-lol .d{animation:e-bob .2s infinite ease-in-out alternate}.emw .e-cry .f{animation:e-shk .13s infinite linear alternate}.emw .e-cry .d{transform-origin:50% 64%;animation:e-tea .3s infinite ease-in-out alternate}.emw .e-huh .f{animation:e-tlt .6s infinite ease-in-out alternate}.emw .e-huh .d{animation:e-bob .4s infinite ease-in-out alternate}.emw .e-good .d{transform-origin:80% 90%;animation:e-thu .42s infinite ease-in-out alternate}.emw .e-good .f{animation:e-bob .42s infinite ease-in-out alternate}
 @keyframes emop{from{transform:scale(.8);opacity:0}}@keyframes emin{from{transform:scale(0)}}@keyframes e-sq{50%{transform:scale(1.05,.93)}}@keyframes e-pat{0%,100%{transform:translate(-4%,0)}50%{transform:translate(5%,5%)}}@keyframes e-shk{from{transform:translateX(-1.6%)}to{transform:translateX(1.6%)}}@keyframes e-pls{from{transform:scale(.95)}to{transform:scale(1.07)}}@keyframes e-tlt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}@keyframes e-twk{from{transform:scale(.9);opacity:.75}to{transform:scale(1.06);opacity:1}}@keyframes e-wag{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}@keyframes e-bob{from{transform:translateY(0)}to{transform:translateY(-3.5%)}}@keyframes e-tea{from{transform:scaleY(.97)}to{transform:scaleY(1.05)}}@keyframes e-thu{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+
+/* 闻潮：头像和贴纸装饰一起动，保留原有的手、泪滴等分层动画。 */
+@media (prefers-reduced-motion:no-preference){
+  .emw .emo.wc{transform-origin:50% 74%;animation:wc-wave var(--beat,.85s) ease-in-out infinite}
+  .wc.e-pat{--tilt:-4deg;--lift:4%;--beat:.5s}
+  .wc.e-mad{--tilt:3deg;--lift:-3%;--beat:.24s}
+  .wc.e-smug{--tilt:-8deg;--lift:-6%;--beat:1.35s}
+  .wc.e-bleh{--tilt:9deg;--lift:-3%;--beat:.66s}
+  .wc.e-lol{--tilt:-5deg;--lift:-7%;--beat:.4s}
+  .wc.e-cry{--tilt:-3deg;--lift:5%;--beat:.6s}
+  .wc.e-huh{--tilt:13deg;--lift:-2%;--beat:1.2s}
+  .wc.e-good{--tilt:5deg;--lift:-8%;--beat:.84s}
+  @keyframes wc-wave{0%,100%{transform:none}48%{transform:translateY(var(--lift)) rotate(var(--tilt))}}
+}

@@ -52,7 +52,7 @@ const mask=(g,k)=>{const E=[[146,202,1],[208,202,-1]],L='#d8ff4a',ey=f=>{for(con
 // —— 合成 ——
 const mk=()=>{const c=document.createElement('canvas');c.width=c.height=Z;return c;},memo=new Map();
 const SZ={ghost:[1.5,.6],demon:[1.3,.56],metal:[1.6,.6],fox:[1.66,.59],earth:[1.72,.57]};
-const face=(c,k)=>{const id=k+'|'+c;if(memo.has(id))return memo.get(id);const C=CH[c],[s,y]=SZ[C.id]||[1.78,.57],kw=KW;let p;EX=FX[k];try{p=portrait(c,Z,Z,{cut:1,s,x:.49,y});}finally{EX=null;KW=kw;}
+const face=(c,k)=>{const id=k+'|'+c;if(memo.has(id))return memo.get(id);const C=CH[c],[s,y]=SZ[C.id]||[1.78,.57],kw=KW;let p;EX=C.id==='water'?{...FX[k],waterMood:k}:FX[k];try{p=portrait(c,Z,Z,{cut:1,s,x:.49,y});}finally{EX=null;KW=kw;}
   const cut=mk(),q=cut.getContext('2d'),X=Z/2,Y=Z*.57,R=Z*.36,disc=new Path2D();disc.arc(X,Y,R,0,7);const reg=new Path2D();{const a=Z*.475,t=.95,x=Math.cos(t)*R,y=Math.sin(t)*R;reg.ellipse(X,Y,a,Y-2,0,Math.PI,0);reg.bezierCurveTo(X+a,Y+y*.5,X+x+34,Y+y*.72,X+x,Y+y);reg.arc(X,Y,R,t,Math.PI-t);reg.bezierCurveTo(X-x-34,Y+y*.72,X-a,Y+y*.5,X-a,Y);}q.save();q.clip(reg);q.drawImage(p,0,0);q.restore();
   const sil=mk(),w=sil.getContext('2d');w.fillStyle='#fff';w.fill(disc);w.drawImage(cut,0,0);w.globalCompositeOperation='source-in';w.fillRect(0,0,Z,Z);
   const out=mk(),g=out.getContext('2d');g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=10;g.shadowOffsetY=4;g.drawImage(sil,0,0);g.restore();for(let i=0;i<20;i++)g.drawImage(sil,Math.cos(i*.314)*7,Math.sin(i*.314)*7);
@@ -60,7 +60,7 @@ const face=(c,k)=>{const id=k+'|'+c;if(memo.has(id))return memo.get(id);const C=
 const deco=(c,k)=>{const id='d'+k+'|'+c;if(memo.has(id))return memo.get(id);const a=mk();DECO[k](a.getContext('2d'),CH[c]);memo.set(id,a);return a;};
 const copy=s=>{const c=mk();c.getContext('2d').drawImage(s,0,0);return c;};
 // n 号表情，me 发的人、foe 对手：摸头画的是对手的脸，手是自己的
-const make=(n,me,foe)=>{const k=LIST[n-1][0],e=document.createElement('div');e.className='emo e-'+k;const a=copy(face(k==='pat'?foe:me,k)),b=copy(deco(me,k));a.className='f';b.className='d';e.append(a,b);return e;};
+const make=(n,me,foe)=>{const k=LIST[n-1][0],e=document.createElement('div');e.className='emo e-'+k;if(CH[k==='pat'?foe:me].id==='water')e.classList.add('wc');const a=copy(face(k==='pat'?foe:me,k)),b=copy(deco(me,k));a.className='f';b.className='d';e.append(a,b);return e;};
 const clear=keep=>{for(const k of memo.keys())if(!keep.has(+k.split('|')[1]))memo.delete(k);};
 return{LIST,make,face,deco,clear};
 })();
